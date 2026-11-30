@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>U.S. Armed Forces Rank Insignia Matrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class'
+      };
+    </script>
+    <script>
+      // Apply saved or system color scheme immediately to avoid flash
+      (function () {
+        const saved = localStorage.getItem('rankMatrixTheme') || 'system';
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved === 'dark' || (saved === 'system' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+      })();
+    </script>
+    <style>
+      :root {
+        --sticky-bg: #ffffff;
+      }
+      html.dark {
+        --sticky-bg: #020617;
+      }
+
+      /* Sticky first column for horizontal matrix scrolling */
+      .sticky-col {
+        position: sticky;
+        left: 0;
+        background-color: var(--sticky-bg);
+      }
+
+      /* Normalized inline SVG sizing and stroke rules */
+      .rank-svg {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+      }
+
+      .rank-svg .no-stroke {
+        stroke: none !important;
+      }
+
+      /* Preserve raw local SVG styling untouched when not normalized */
+      .raw-local-svg {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .raw-local-svg svg,
+      .svg-preview-box svg {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-900 dark:selection:text-sky-200 transition-colors">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur">
+      <div class="max-w-[1800px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            U.S. Armed Forces Rank Insignia Matrix
+          </h1>
+          <p class="text-xs text-slate-600 dark:text-slate-400">
+            All 6 branches • Enlisted (E-1–E-9), Warrant (W-1–W-5), Officer (O-1–O-11) • Raw Local ZIP &amp; Normalized SVG Tools
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Theme Mode Switcher (System / Light / Dark) -->
+          <div id="themeToggleGroup" class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800" title="Color Theme">
+            <button data-theme="system" type="button" class="theme-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer">Auto</button>
+            <button data-theme="light" type="button" class="theme-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer">Light</button>
+            <button data-theme="dark" type="button" class="theme-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer">Dark</button>
+          </div>
+
+          <button
+            id="downloadBlankZipBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 transition cursor-pointer"
+          >
+            Download Blank SVGs (.ZIP)
+          </button>
+
+          <label
+            for="localZipInput"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-200 border border-amber-500/40 transition cursor-pointer"
+          >
+            Load Local SVGs (.ZIP)
+          </label>
+          <input id="localZipInput" type="file" accept=".zip,application/zip" class="hidden" />
+
+          <button
+            id="exportMatrixSvgBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer"
+          >
+            Export Matrix (.SVG)
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Stroke Bar -->
+      <div class="max-w-[1800px] mx-auto px-4 py-2.5 border-t border-slate-200/80 dark:border-slate-900 bg-slate-50/80 dark:bg-slate-950/75 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="categoryFilterGroup" class="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-900 p-0.5 border border-slate-300/80 dark:border-slate-800">
+            <button data-category="ALL" type="button" class="cat-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs cursor-pointer">All</button>
+            <button data-category="ENLISTED" type="button" class="cat-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Enlisted</button>
+            <button data-category="WARRANT" type="button" class="cat-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Warrant</button>
+            <button data-category="OFFICER" type="button" class="cat-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Officer</button>
+          </div>
+
+          <div id="branchToggles" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Normalization Mode Switcher -->
+          <div id="normModeGroup" class="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-900 p-0.5 border border-slate-300/80 dark:border-slate-800" title="SVG Normalization Mode">
+            <button data-mode="raw" type="button" class="norm-mode-btn px-2 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs cursor-pointer">Raw</button>
+            <button data-mode="stroke" type="button" class="norm-mode-btn px-2 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Stroke</button>
+            <button data-mode="monochrome" type="button" class="norm-mode-btn px-2 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Monochrome</button>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <span>Stroke:</span>
+            <input
+              id="strokeWidthRange"
+              type="range"
+              min="1.0"
+              max="3.0"
+              step="0.1"
+              value="1.5"
+              class="w-24 accent-sky-600 dark:accent-sky-400 cursor-pointer"
+            />
+            <span id="strokeWidthValue" class="font-mono text-sky-700 dark:text-sky-300 w-10">1.5px</span>
+          </label>
+
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Filter rank, code, branch..."
+            class="px-2.5 py-1 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500 w-48"
+          />
+        </div>
+      </div>
+    </header>
+
+    <!-- Status Summary -->
+    <main class="max-w-[1800px] mx-auto px-4 py-4">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+        <div>
+          Showing <span id="matchCount" class="font-mono text-slate-900 dark:text-slate-200">0</span> matching ranks across
+          <span id="visibleCellsCount" class="font-mono text-slate-900 dark:text-slate-200">0</span> pay-grade slots
+        </div>
+        <div class="text-[11px] text-slate-500">
+          Click any cell to inspect or export individual SVG • Local ZIP SVGs render raw without normalization
+        </div>
+      </div>
+
+      <!-- Matrix Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-lg dark:shadow-xl">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr id="matrixHeaderRow" class="bg-slate-100/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+              <th class="sticky-col z-30 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 border-r border-slate-200 dark:border-slate-800 min-w-[168px]">
+                Branch / Pay Grade
+              </th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Cell Inspection Modal -->
+    <div id="rankModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 dark:bg-black/75 p-4 backdrop-blur-xs">
+      <div class="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <h2 id="modalRankTitle" class="text-sm font-bold text-slate-900 dark:text-white">Rank Details</h2>
+            <p id="modalRankSubtitle" class="text-xs font-mono text-slate-500 dark:text-slate-400"></p>
+          </div>
+          <button
+            id="closeModalBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span id="modalModeBadge" class="font-mono px-2 py-0.5 rounded bg-slate-100 text-sky-700 dark:bg-slate-800 dark:text-sky-300"></span>
+            <a
+              id="modalCommonsLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sky-600 hover:text-sky-500 dark:text-sky-400 dark:hover:text-sky-300 underline"
+            >
+              View on Wikimedia Commons ↗
+            </a>
+          </div>
+
+          <div id="modalFetchStatus" class="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2"></div>
+
+          <div id="modalSvgPreview" class="svg-preview-box h-44 w-full rounded-xl bg-slate-100/80 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center p-4"></div>
+
+          <div>
+            <label for="modalSvgCode" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              SVG Markup (Edit or paste custom SVG)
+            </label>
+            <textarea
+              id="modalSvgCode"
+              rows="6"
+              class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 font-mono text-[11px] text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500"
+            ></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="applyModalSvgBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+              >
+                Apply Raw SVG
+              </button>
+              <button
+                id="normalizeModalSvgBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 cursor-pointer"
+              >
+                Normalize Stroke
+              </button>
+              <button
+                id="monochromeModalSvgBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 cursor-pointer"
+              >
+                Apply Monochrome
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="copyModalSvgBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 cursor-pointer"
+              >
+                Copy SVG
+              </button>
+              <button
+                id="downloadModalSvgBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white cursor-pointer"
+              >
+                Download .SVG
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Banner -->
+    <div
+      id="toastBanner"
+      class="fixed bottom-4 right-4 z-50 hidden max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 px-4 py-2.5 text-xs text-slate-900 dark:text-slate-100 shadow-2xl"
+    ></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script>
+      const BRANCHES = [
+        { id: 'army', name: 'U.S. Army', shortName: 'Army', serviceCode: 'usa', accent: '#65a30d' },
+        { id: 'navy', name: 'U.S. Navy', shortName: 'Navy', serviceCode: 'usn', accent: '#38bdf8' },
+        { id: 'usmc', name: 'U.S. Marine Corps', shortName: 'Marine Corps', serviceCode: 'usmc', accent: '#f87171' },
+        { id: 'usaf', name: 'U.S. Air Force', shortName: 'Air Force', serviceCode: 'usaf', accent: '#60a5fa' },
+        { id: 'ussf', name: 'U.S. Space Force', shortName: 'Space Force', serviceCode: 'ussf', accent: '#c084fc' },
+        { id: 'uscg', name: 'U.S. Coast Guard', shortName: 'Coast Guard', serviceCode: 'uscg', accent: '#fb923c' }
+      ];
+
+      const PAY_GRADES = [
+        { id: 'e-1', code: 'E-1', category: 'ENLISTED' },
+        { id: 'e-2', code: 'E-2', category: 'ENLISTED' },
+        { id: 'e-3', code: 'E-3', category: 'ENLISTED' },
+        { id: 'e-4', code: 'E-4', category: 'ENLISTED' },
+        { id: 'e-5', code: 'E-5', category: 'ENLISTED' },
+        { id: 'e-6', code: 'E-6', category: 'ENLISTED' },
+        { id: 'e-7', code: 'E-7', category: 'ENLISTED' },
+        { id: 'e-8', code: 'E-8', category: 'ENLISTED' },
+        { id: 'e-9', code: 'E-9', category: 'ENLISTED' },
+        { id: 'w-1', code: 'W-1', category: 'WARRANT' },
+        { id: 'w-2', code: 'W-2', category: 'WARRANT' },
+        { id: 'w-3', code: 'W-3', category: 'WARRANT' },
+        { id: 'w-4', code: 'W-4', category: 'WARRANT' },
+        { id: 'w-5', code: 'W-5', category: 'WARRANT' },
+        { id: 'o-1', code: 'O-1', category: 'OFFICER' },
+        { id: 'o-2', code: 'O-2', category: 'OFFICER' },
+        { id: 'o-3', code: 'O-3', category: 'OFFICER' },
+        { id: 'o-4', code: 'O-4', category: 'OFFICER' },
+        { id: 'o-5', code: 'O-5', category: 'OFFICER' },
+        { id: 'o-6', code: 'O-6', category: 'OFFICER' },
+        { id: 'o-7', code: 'O-7', category: 'OFFICER' },
+        { id: 'o-8', code: 'O-8', category: 'OFFICER' },
+        { id: 'o-9', code: 'O-9', category: 'OFFICER' },
+        { id: 'o-10', code: 'O-10', category: 'OFFICER' },
+        { id: 'o-11', code: '5-Star', category: 'OFFICER' }
+      ];
+
+      // Build complete matrix with standard rank titles and Commons filenames
+      const RANK_MATRIX = (() => {
+        const titles = {
+          'e-1': { army: ['Private', 'PV1'], navy: ['Seaman Recruit', 'SR'], usmc: ['Private', 'Pvt'], usaf: ['Airman Basic', 'AB'], ussf: ['Specialist 1', 'Spc1'], uscg: ['Seaman Recruit', 'SR'] },
+          'e-2': { army: ['Private Second Class', 'PV2'], navy: ['Seaman Apprentice', 'SA'], usmc: ['Private First Class', 'PFC'], usaf: ['Airman', 'Amn'], ussf: ['Specialist 2', 'Spc2'], uscg: ['Seaman Apprentice', 'SA'] },
+          'e-3': { army: ['Private First Class', 'PFC'], navy: ['Seaman', 'SN'], usmc: ['Lance Corporal', 'LCpl'], usaf: ['Airman First Class', 'A1C'], ussf: ['Specialist 3', 'Spc3'], uscg: ['Seaman', 'SN'] },
+          'e-4': { army: ['Corporal / Specialist', 'CPL/SPC'], navy: ['Petty Officer Third Class', 'PO3'], usmc: ['Corporal', 'Cpl'], usaf: ['Senior Airman', 'SrA'], ussf: ['Specialist 4', 'Spc4'], uscg: ['Petty Officer Third Class', 'PO3'] },
+          'e-5': { army: ['Sergeant', 'SGT'], navy: ['Petty Officer Second Class', 'PO2'], usmc: ['Sergeant', 'Sgt'], usaf: ['Staff Sergeant', 'SSgt'], ussf: ['Sergeant', 'Sgt'], uscg: ['Petty Officer Second Class', 'PO2'] },
+          'e-6': { army: ['Staff Sergeant', 'SSG'], navy: ['Petty Officer First Class', 'PO1'], usmc: ['Staff Sergeant', 'SSgt'], usaf: ['Technical Sergeant', 'TSgt'], ussf: ['Technical Sergeant', 'TSgt'], uscg: ['Petty Officer First Class', 'PO1'] },
+          'e-7': { army: ['Sergeant First Class', 'SFC'], navy: ['Chief Petty Officer', 'CPO'], usmc: ['Gunnery Sergeant', 'GySgt'], usaf: ['Master Sergeant', 'MSgt'], ussf: ['Master Sergeant', 'MSgt'], uscg: ['Chief Petty Officer', 'CPO'] },
+          'e-8': { army: ['Master Sergeant / 1SG', 'MSG/1SG'], navy: ['Senior Chief Petty Officer', 'SCPO'], usmc: ['Master Sergeant / 1SG', 'MSgt/1Sgt'], usaf: ['Senior Master Sergeant', 'SMSgt'], ussf: ['Senior Master Sergeant', 'SMSgt'], uscg: ['Senior Chief Petty Officer', 'SCPO'] },
+          'e-9': { army: ['Sergeant Major / CSM', 'SGM/CSM'], navy: ['Master Chief Petty Officer', 'MCPO'], usmc: ['Master Gunnery Sgt / SgtMaj', 'MGySgt/SgtMaj'], usaf: ['Chief Master Sergeant', 'CMSgt'], ussf: ['Chief Master Sergeant', 'CMSgt'], uscg: ['Master Chief Petty Officer', 'MCPO'] },
+          'w-1': { army: ['Warrant Officer 1', 'WO1'], navy: ['Warrant Officer 1', 'WO1'], usmc: ['Warrant Officer 1', 'WO1'], usaf: ['Warrant Officer 1', 'WO1'], ussf: null, uscg: null },
+          'w-2': { army: ['Chief Warrant Officer 2', 'CW2'], navy: ['Chief Warrant Officer 2', 'CWO2'], usmc: ['Chief Warrant Officer 2', 'CWO2'], usaf: ['Chief Warrant Officer 2', 'CW2'], ussf: null, uscg: ['Chief Warrant Officer 2', 'CWO2'] },
+          'w-3': { army: ['Chief Warrant Officer 3', 'CW3'], navy: ['Chief Warrant Officer 3', 'CWO3'], usmc: ['Chief Warrant Officer 3', 'CWO3'], usaf: ['Chief Warrant Officer 3', 'CW3'], ussf: null, uscg: ['Chief Warrant Officer 3', 'CWO3'] },
+          'w-4': { army: ['Chief Warrant Officer 4', 'CW4'], navy: ['Chief Warrant Officer 4', 'CWO4'], usmc: ['Chief Warrant Officer 4', 'CWO4'], usaf: ['Chief Warrant Officer 4', 'CW4'], ussf: null, uscg: ['Chief Warrant Officer 4', 'CWO4'] },
+          'w-5': { army: ['Chief Warrant Officer 5', 'CW5'], navy: ['Chief Warrant Officer 5', 'CWO5'], usmc: ['Chief Warrant Officer 5', 'CWO5'], usaf: ['Chief Warrant Officer 5', 'CW5'], ussf: null, uscg: null },
+          'o-1': { army: ['Second Lieutenant', '2LT'], navy: ['Ensign', 'ENS'], usmc: ['Second Lieutenant', '2ndLt'], usaf: ['Second Lieutenant', '2d Lt'], ussf: ['Second Lieutenant', '2d Lt'], uscg: ['Ensign', 'ENS'] },
+          'o-2': { army: ['First Lieutenant', '1LT'], navy: ['Lieutenant Junior Grade', 'LTJG'], usmc: ['First Lieutenant', '1stLt'], usaf: ['First Lieutenant', '1st Lt'], ussf: ['First Lieutenant', '1st Lt'], uscg: ['Lieutenant Junior Grade', 'LTJG'] },
+          'o-3': { army: ['Captain', 'CPT'], navy: ['Lieutenant', 'LT'], usmc: ['Captain', 'Capt'], usaf: ['Captain', 'Capt'], ussf: ['Captain', 'Capt'], uscg: ['Lieutenant', 'LT'] },
+          'o-4': { army: ['Major', 'MAJ'], navy: ['Lieutenant Commander', 'LCDR'], usmc: ['Major', 'Maj'], usaf: ['Major', 'Maj'], ussf: ['Major', 'Maj'], uscg: ['Lieutenant Commander', 'LCDR'] },
+          'o-5': { army: ['Lieutenant Colonel', 'LTC'], navy: ['Commander', 'CDR'], usmc: ['Lieutenant Colonel', 'LtCol'], usaf: ['Lieutenant Colonel', 'Lt Col'], ussf: ['Lieutenant Colonel', 'Lt Col'], uscg: ['Commander', 'CDR'] },
+          'o-6': { army: ['Colonel', 'COL'], navy: ['Captain', 'CAPT'], usmc: ['Colonel', 'Col'], usaf: ['Colonel', 'Col'], ussf: ['Colonel', 'Col'], uscg: ['Captain', 'CAPT'] },
+          'o-7': { army: ['Brigadier General', 'BG'], navy: ['Rear Admiral (Lower Half)', 'RDML'], usmc: ['Brigadier General', 'BGen'], usaf: ['Brigadier General', 'Brig Gen'], ussf: ['Brigadier General', 'Brig Gen'], uscg: ['Rear Admiral (Lower Half)', 'RDML'] },
+          'o-8': { army: ['Major General', 'MG'], navy: ['Rear Admiral (Upper Half)', 'RADM'], usmc: ['Major General', 'MajGen'], usaf: ['Major General', 'Maj Gen'], ussf: ['Major General', 'Maj Gen'], uscg: ['Rear Admiral (Upper Half)', 'RADM'] },
+          'o-9': { army: ['Lieutenant General', 'LTG'], navy: ['Vice Admiral', 'VADM'], usmc: ['Lieutenant General', 'LtGen'], usaf: ['Lieutenant General', 'Lt Gen'], ussf: ['Lieutenant General', 'Lt Gen'], uscg: ['Vice Admiral', 'VADM'] },
+          'o-10': { army: ['General', 'GEN'], navy: ['Admiral', 'ADM'], usmc: ['General', 'Gen'], usaf: ['General', 'Gen'], ussf: ['General', 'Gen'], uscg: ['Admiral', 'ADM'] },
+          'o-11': { army: ['General of the Army', 'GA'], navy: ['Fleet Admiral', 'FADM'], usmc: null, usaf: ['General of the Air Force', 'GAF'], ussf: null, uscg: null }
+        };
+
+        const matrix = {};
+        for (const branch of BRANCHES) {
+          matrix[branch.id] = {};
+          for (const grade of PAY_GRADES) {
+            const spec = titles[grade.id]?.[branch.id];
+            if (!spec) {
+              matrix[branch.id][grade.id] = { na: true, reason: 'Grade not used' };
+            } else {
+              matrix[branch.id][grade.id] = {
+                title: spec[0],
+                abbr: spec[1],
+                commonsFile: `${branch.serviceCode.toUpperCase()}-${grade.id.toUpperCase()}.svg`
+              };
+            }
+          }
+        }
+        return matrix;
+      })();
+
+      const state = {
+        categoryFilter: 'ALL',
+        activeBranches: new Set(BRANCHES.map(b => b.id)),
+        strokeWidth: 1.5,
+        normMode: 'raw', // 'raw' | 'stroke' | 'monochrome'
+        searchQuery: '',
+        selectedCell: null,
+        themePreference: localStorage.getItem('rankMatrixTheme') || 'system'
+      };
+
+      const normalizedSvgCache = new Map();
+      let toastTimer = null;
+
+      function showToast(message) {
+        const banner = document.getElementById('toastBanner');
+        if (!banner) return;
+        banner.textContent = message;
+        banner.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 4200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function applyTheme(preference) {
+        state.themePreference = preference;
+        localStorage.setItem('rankMatrixTheme', preference);
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = preference === 'dark' || (preference === 'system' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          const active = btn.dataset.theme === preference;
+          btn.className = `theme-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer ${
+            active
+              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+      }
+
+      function prepareRawLocalSvg(rawSvg) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawSvg, 'image/svg+xml');
+        const svgEl = doc.querySelector('svg');
+        if (!svgEl || doc.querySelector('parsererror')) {
+          throw new Error('Invalid SVG XML');
+        }
+        if (!svgEl.getAttribute('xmlns')) {
+          svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        }
+        if (!svgEl.getAttribute('viewBox')) {
+          const w = parseFloat(svgEl.getAttribute('width')) || 120;
+          const h = parseFloat(svgEl.getAttribute('height')) || 120;
+          svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        }
+        const serialized = new XMLSerializer().serializeToString(svgEl);
+        return {
+          rawSvg: serialized,
+          displayMarkup: `<div class="raw-local-svg">${serialized}</div>`
+        };
+      }
+
+      function buildFallbackNormalizedSvg(branch, grade, entry, strokeWidth = 1.5) {
+        const clamped = Math.min(3.0, Math.max(1.0, Number(strokeWidth) || 1.5));
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" class="rank-svg">
+  <rect x="8" y="8" width="104" height="64" rx="10" fill="none" stroke="currentColor" stroke-width="${clamped}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+  <text x="60" y="36" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="currentColor" class="no-stroke">${escapeHtml(grade.code)}</text>
+  <text x="60" y="54" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" fill="currentColor" opacity="0.8" class="no-stroke">${escapeHtml(entry.abbr)}</text>
+</svg>`;
+      }
+
+      // Parse CSS/SVG color string into { r, g, b, lum } or null if transparent/none/currentColor
+// ... existing code ... -->
+      function getInlineSvgForEntry(entry, branch, grade) {
+        const cacheKey = `${branch.id}:${grade.id}`;
+        const cached = normalizedSvgCache.get(cacheKey);
+        if (cached) {
+          const mode = getEffectiveModeForCache(cached);
+          if (mode === 'raw') {
+            return cached.rawDisplayMarkup || `<div class="raw-local-svg">${cached.rawSvg}</div>`;
+          }
+          return normalizeSvgMarkup(cached.rawSvg, state.strokeWidth, mode === 'monochrome');
+        }
+        const fallback = buildFallbackNormalizedSvg(branch, grade, entry, state.strokeWidth);
+        return state.normMode === 'monochrome'
+          ? normalizeSvgMarkup(fallback, state.strokeWidth, true)
+          : fallback;
+      }
+
+      function renderBranchToggles() {
+        const container = document.getElementById('branchToggles');
+        if (!container) return;
+        container.innerHTML = '';
+
+        BRANCHES.forEach(branch => {
+          const active = state.activeBranches.has(branch.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer flex items-center gap-1.5 ${
+            active
+              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-300 dark:border-slate-700 shadow-xs'
+              : 'bg-slate-100/60 dark:bg-slate-900/50 text-slate-500 border-slate-200 dark:border-slate-800 hover:text-slate-800 dark:hover:text-slate-300'
+          }`;
+          btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color:${branch.accent}"></span><span>${escapeHtml(branch.shortName)}</span>`;
+          btn.addEventListener('click', () => {
+            if (state.activeBranches.has(branch.id)) {
+              if (state.activeBranches.size > 1) {
+                state.activeBranches.delete(branch.id);
+              } else {
+                showToast('At least one branch must remain visible.');
+              }
+            } else {
+              state.activeBranches.add(branch.id);
+            }
+            renderBranchToggles();
+            renderMatrix();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderMatrix() {
+        const headerRow = document.getElementById('matrixHeaderRow');
+        const tbody = document.getElementById('matrixBody');
+        if (!headerRow || !tbody) return;
+
+        const visibleGrades = PAY_GRADES.filter(g => state.categoryFilter === 'ALL' || g.category === state.categoryFilter);
+        const visibleBranches = BRANCHES.filter(b => state.activeBranches.has(b.id));
+        const query = state.searchQuery.trim().toLowerCase();
+
+        // Build header columns
+        headerRow.innerHTML = `
+          <th class="sticky-col z-30 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 border-r border-slate-200 dark:border-slate-800 min-w-[168px]">
+            Branch / Pay Grade
+          </th>
+        `;
+        visibleGrades.forEach(grade => {
+          const th = document.createElement('th');
+          th.className = 'px-2 py-2.5 text-center border-r border-slate-200/70 dark:border-slate-800/70 min-w-[146px]';
+          th.innerHTML = `
+            <div class="text-xs font-bold font-mono text-slate-800 dark:text-slate-100">${escapeHtml(grade.code)}</div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">${escapeHtml(grade.category)}</div>
+          `;
+          headerRow.appendChild(th);
+        });
+
+        let totalCellsRendered = 0;
+        let matchCount = 0;
+        const frag = document.createDocumentFragment();
+
+        visibleBranches.forEach(branch => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-b border-slate-200 dark:border-slate-800/80';
+
+          const branchTh = document.createElement('th');
+          branchTh.className = 'sticky-col z-20 px-3 py-3 border-r border-slate-200 dark:border-slate-800 align-middle text-left';
+          branchTh.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${branch.accent}"></span>
+              <div>
+                <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(branch.shortName)}</div>
+                <div class="text-[10px] font-mono text-slate-500 uppercase">${escapeHtml(branch.serviceCode)}</div>
+              </div>
+            </div>
+          `;
+          tr.appendChild(branchTh);
+
+          visibleGrades.forEach(grade => {
+            const td = document.createElement('td');
+            td.className = 'p-1.5 border-r border-slate-200/60 dark:border-slate-800/60 align-stretch';
+            const entry = RANK_MATRIX[branch.id]?.[grade.id];
+
+            if (!entry || entry.na) {
+              td.innerHTML = `
+                <div class="h-full min-h-[124px] rounded-lg border border-dashed border-slate-200 dark:border-slate-800/70 bg-slate-50/60 dark:bg-slate-900/25 flex flex-col items-center justify-center p-2 text-center">
+                  <span class="text-[10px] font-mono text-slate-400 dark:text-slate-600">N/A</span>
+                  <span class="text-[9px] text-slate-400 dark:text-slate-600 mt-0.5">${escapeHtml(entry?.reason || 'Not used')}</span>
+                </div>
+              `;
+              tr.appendChild(td);
+              return;
+            }
+
+            totalCellsRendered++;
+            const searchable = `${branch.name} ${branch.shortName} ${branch.serviceCode} ${grade.code} ${grade.id} ${entry.title} ${entry.abbr}`.toLowerCase();
+            const matchesSearch = !query || searchable.includes(query);
+            if (matchesSearch) matchCount++;
+
+            const inlineSvg = getInlineSvgForEntry(entry, branch, grade);
+            const commonsFileUrl = `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(entry.commonsFile)}`;
+            const isSelected = state.selectedCell &&
+              state.selectedCell.branchId === branch.id &&
+              state.selectedCell.gradeId === grade.id;
+            const cached = normalizedSvgCache.get(`${branch.id}:${grade.id}`);
+            const effectiveMode = getEffectiveModeForCache(cached);
+            const badgeText = !cached
+              ? (state.normMode === 'monochrome' ? 'MONO PLACEHOLDER' : 'VECTOR SVG')
+              : effectiveMode === 'monochrome'
+                ? 'MONOCHROME'
+                : effectiveMode === 'stroke'
+                  ? 'STROKE NORM'
+                  : 'RAW SVG';
+            const badgeClass = effectiveMode === 'monochrome'
+              ? 'bg-zinc-900 text-white border-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-300'
+              : effectiveMode === 'raw' && cached
+                ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
+
+            td.innerHTML = `
+              <div
+                role="button"
+                tabindex="0"
+                data-branch="${escapeHtml(branch.id)}"
+                data-grade="${escapeHtml(grade.id)}"
+                class="rank-cell group h-full min-h-[124px] rounded-lg border ${isSelected ? 'border-sky-500 dark:border-sky-400 bg-sky-50 dark:bg-sky-950/25 ring-1 ring-sky-500/40 dark:ring-sky-400/50' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/65 hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-900'} p-2 flex flex-col justify-between transition-all cursor-pointer ${matchesSearch ? '' : 'opacity-25'}"
+              >
+                <div class="flex items-start justify-between gap-1">
+                  <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300">${escapeHtml(grade.code)}</span>
+                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded border ${badgeClass}">${badgeText}</span>
+                </div>
+
+                <div class="my-1.5 h-12 w-full rounded bg-slate-100/80 dark:bg-slate-950/75 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center p-1 overflow-hidden">
+                  ${inlineSvg}
+                </div>
+
+                <div>
+                  <div class="text-[11px] font-medium text-slate-800 dark:text-slate-100 leading-tight line-clamp-2 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">${escapeHtml(entry.title)}</div>
+                  <div class="mt-1 flex items-center justify-between gap-1">
+                    <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${escapeHtml(entry.abbr)}</span>
+                    <a
+                      href="${commonsFileUrl}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open ${escapeHtml(entry.commonsFile)} on Wikimedia Commons"
+                      class="commons-link text-[10px] font-mono text-sky-600 dark:text-sky-400 hover:text-sky-500 dark:hover:text-sky-300 underline decoration-sky-500/40 shrink-0"
+                    >Commons ↗</a>
+                  </div>
+                </div>
+              </div>
+            `;
+
+            const cellEl = td.querySelector('.rank-cell');
+            cellEl.addEventListener('click', () => openRankModal(branch.id, grade.id));
+            cellEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openRankModal(branch.id, grade.id);
+              }
+            });
+
+            const commonsLink = td.querySelector('.commons-link');
+            commonsLink.addEventListener('click', (e) => e.stopPropagation());
+
+            tr.appendChild(td);
+          });
+
+          frag.appendChild(tr);
+        });
+
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
+
+        document.getElementById('visibleCellsCount').textContent = String(totalCellsRendered);
+        document.getElementById('matchCount').textContent = String(matchCount);
+      }
+
+      function updateModalPreviewArea() {
+        if (!state.selectedCell) return;
+        const { branchId, gradeId } = state.selectedCell;
+        const branch = BRANCHES.find(b => b.id === branchId);
+        const grade = PAY_GRADES.find(g => g.id === gradeId);
+        const entry = RANK_MATRIX[branchId]?.[gradeId];
+        if (!branch || !grade || !entry || entry.na) return;
+
+        const previewEl = document.getElementById('modalSvgPreview');
+        const codeEl = document.getElementById('modalSvgCode');
+        const modeLabel = document.getElementById('modalModeBadge');
+        const statusEl = document.getElementById('modalFetchStatus');
+        const commonsLink = document.getElementById('modalCommonsLink');
+
+        document.getElementById('modalRankTitle').textContent = `${branch.shortName} — ${entry.title}`;
+        document.getElementById('modalRankSubtitle').textContent = `${grade.code} • ${entry.abbr} • ${branch.serviceCode}_${grade.id}.svg`;
+        commonsLink.href = `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(entry.commonsFile)}`;
+
+        const cached = normalizedSvgCache.get(`${branchId}:${gradeId}`);
+        if (cached) {
+          const mode = getEffectiveModeForCache(cached);
+          if (mode === 'raw') {
+            previewEl.innerHTML = cached.rawDisplayMarkup || `<div class="raw-local-svg">${cached.rawSvg}</div>`;
+            codeEl.value = cached.rawSvg;
+            modeLabel.textContent = 'RAW SVG (UNNORMALIZED)';
+            if (statusEl) {
+              statusEl.textContent = `Showing original SVG (${cached.localFileName || cached.sourceUrl}) without stroke or color normalization.`;
+            }
+          } else {
+            const isMono = mode === 'monochrome';
+            const processed = normalizeSvgMarkup(cached.rawSvg, state.strokeWidth, isMono);
+            previewEl.innerHTML = processed;
+            codeEl.value = processed;
+            modeLabel.textContent = isMono
+              ? `MONOCHROME (B&W • ${state.strokeWidth.toFixed(1)}PX)`
+              : `STROKE NORMALIZED (${state.strokeWidth.toFixed(1)}PX)`;
+            if (statusEl) {
+              statusEl.textContent = isMono
+                ? `Monochrome active: darkest color mapped to #000000, lighter fills to #ffffff, stroke set to ${state.strokeWidth.toFixed(1)}px.`
+                : `Stroke normalized to ${state.strokeWidth.toFixed(1)}px (clamped 1.0–3.0px) with original colors preserved.`;
+            }
+          }
+        } else {
+          const fallbackSvg = buildFallbackNormalizedSvg(branch, grade, entry, state.strokeWidth);
+          const rendered = state.normMode === 'monochrome'
+            ? normalizeSvgMarkup(fallbackSvg, state.strokeWidth, true)
+            : fallbackSvg;
+          previewEl.innerHTML = rendered;
+          codeEl.value = rendered;
+          modeLabel.textContent = state.normMode === 'monochrome' ? 'PLACEHOLDER (MONOCHROME)' : 'PLACEHOLDER SVG';
+          if (statusEl) {
+            statusEl.textContent = `Ready to edit or load via ZIP (${branch.serviceCode}_${grade.id}.svg).`;
+          }
+        }
+      }
+
+      function openRankModal(branchId, gradeId) {
+        state.selectedCell = { branchId, gradeId };
+        renderMatrix();
+        updateModalPreviewArea();
+        const modal = document.getElementById('rankModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeRankModal() {
+        state.selectedCell = null;
+        renderMatrix();
+        const modal = document.getElementById('rankModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function getExportableSvgForCell(branchId, gradeId) {
+        const branch = BRANCHES.find(b => b.id === branchId);
+        const grade = PAY_GRADES.find(g => g.id === gradeId);
+        const rank = RANK_MATRIX[branchId][gradeId];
+        const cached = normalizedSvgCache.get(`${branchId}:${gradeId}`);
+        if (cached) {
+          const mode = getEffectiveModeForCache(cached);
+          if (mode === 'raw') {
+            return cached.rawSvg;
+          }
+          return normalizeSvgMarkup(cached.rawSvg, state.strokeWidth, mode === 'monochrome');
+        }
+        const fallback = buildFallbackNormalizedSvg(branch, grade, rank, state.strokeWidth);
+        return state.normMode === 'monochrome'
+          ? normalizeSvgMarkup(fallback, state.strokeWidth, true)
+          : fallback;
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Download Blank SVGs (.ZIP)
+      document.getElementById('downloadBlankZipBtn').addEventListener('click', async () => {
+        if (typeof JSZip === 'undefined') {
+          showToast('JSZip library not loaded.');
+          return;
+        }
+        const zip = new JSZip();
+        let count = 0;
+        for (const branch of BRANCHES) {
+          for (const grade of PAY_GRADES) {
+            const entry = RANK_MATRIX[branch.id]?.[grade.id];
+            if (!entry || entry.na) continue;
+            const filename = `${branch.serviceCode}_${grade.id}.svg`;
+            const blankSvg = `<!-- ${branch.name} | ${grade.code} | ${entry.title} -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">\n  <g id="insignia-layer" fill="none" stroke="#000000" stroke-width="${state.strokeWidth.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round">\n  </g>\n</svg>\n`;
+            zip.file(filename, blankSvg);
+            count++;
+          }
+        }
+        const blob = await zip.generateAsync({ type: 'blob' });
+        triggerDownload(blob, 'us_armed_forces_blank_ranks.zip');
+        showToast(`Downloaded ${count} blank rank SVGs in us_armed_forces_blank_ranks.zip.`);
+      });
+
+      // Load Local SVGs (.ZIP)
+      document.getElementById('localZipInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (typeof JSZip === 'undefined') {
+          showToast('JSZip library not loaded.');
+          return;
+        }
+
+        const branchLookup = {
+          usa: 'army', army: 'army',
+          usn: 'navy', navy: 'navy',
+          usmc: 'usmc', marine: 'usmc', marines: 'usmc',
+          usaf: 'usaf', airforce: 'usaf',
+          ussf: 'ussf', spaceforce: 'ussf',
+          uscg: 'uscg', coastguard: 'uscg'
+        };
+
+        try {
+          const zip = await JSZip.loadAsync(file);
+          let loadedCount = 0;
+          let skippedCount = 0;
+
+          for (const [relativePath, zipEntry] of Object.entries(zip.files)) {
+            if (zipEntry.dir) continue;
+            const baseName = relativePath.split('/').pop() || '';
+            if (!baseName.toLowerCase().endsWith('.svg')) continue;
+
+            const stem = baseName.slice(0, -4).toLowerCase();
+            const match = stem.match(/^([a-z]+)[_-]([ewo])-?(\d{1,2})$/);
+            if (!match) {
+              skippedCount++;
+              continue;
+            }
+
+            const branchId = branchLookup[match[1]];
+            const gradeRaw = `${match[2]}-${match[3]}`;
+            if (!branchId || !RANK_MATRIX[branchId]?.[gradeRaw] || RANK_MATRIX[branchId][gradeRaw].na) {
+              skippedCount++;
+              continue;
+            }
+
+            const rawSvg = await zipEntry.async('string');
+            try {
+              const prepared = prepareRawLocalSvg(rawSvg);
+              normalizedSvgCache.set(`${branchId}:${gradeRaw}`, {
+                rawSvg: prepared.rawSvg,
+                rawDisplayMarkup: prepared.displayMarkup,
+                cellModeOverride: null,
+                sourceUrl: 'local-zip',
+                localFileName: baseName,
+                liveFetched: true
+              });
+              loadedCount++;
+            } catch {
+              skippedCount++;
+            }
+          }
+
+          renderMatrix();
+          if (state.selectedCell) updateModalPreviewArea();
+
+          if (loadedCount > 0) {
+            showToast(`Loaded ${loadedCount} SVGs from ${file.name} (active mode: ${state.normMode.toUpperCase()})${skippedCount ? ` • ${skippedCount} skipped` : ''}.`);
+          } else {
+            showToast(`No matching <branch>_<paygrade>.svg files found in ${file.name} (expected e.g. usa_e-1.svg).`);
+          }
+        } catch (err) {
+          showToast(`Failed to read ZIP: ${err.message || err}`);
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      // Export Full Matrix (.SVG)
+      document.getElementById('exportMatrixSvgBtn').addEventListener('click', () => {
+        const visibleGrades = PAY_GRADES.filter(g => state.categoryFilter === 'ALL' || g.category === state.categoryFilter);
+        const visibleBranches = BRANCHES.filter(b => state.activeBranches.has(b.id));
+        const isDark = document.documentElement.classList.contains('dark');
+        const bg = isDark ? '#020617' : '#f8fafc';
+        const cardBg = isDark ? '#0f172a' : '#ffffff';
+        const border = isDark ? '#1e293b' : '#cbd5e1';
+        const textPrimary = isDark ? '#f1f5f9' : '#0f172a';
+        const textMuted = isDark ? '#94a3b8' : '#64748b';
+
+        const colW = 140;
+        const rowH = 120;
+        const headerW = 160;
+        const headerH = 48;
+        const totalW = headerW + visibleGrades.length * colW;
+        const totalH = headerH + visibleBranches.length * rowH;
+
+        let parts = [
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" style="color:${textPrimary};font-family:system-ui,sans-serif">`,
+          `<rect width="${totalW}" height="${totalH}" fill="${bg}"/>`
+        ];
+
+        visibleGrades.forEach((grade, cIdx) => {
+          const x = headerW + cIdx * colW;
+          parts.push(`<rect x="${x}" y="0" width="${colW}" height="${headerH}" fill="${cardBg}" stroke="${border}"/>`);
+          parts.push(`<text x="${x + colW / 2}" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="${textPrimary}">${escapeHtml(grade.code)}</text>`);
+        });
+
+        visibleBranches.forEach((branch, rIdx) => {
+          const y = headerH + rIdx * rowH;
+          parts.push(`<rect x="0" y="${y}" width="${headerW}" height="${rowH}" fill="${cardBg}" stroke="${border}"/>`);
+          parts.push(`<text x="16" y="${y + rowH / 2 + 4}" font-size="13" font-weight="700" fill="${textPrimary}">${escapeHtml(branch.shortName)}</text>`);
+
+          visibleGrades.forEach((grade, cIdx) => {
+            const x = headerW + cIdx * colW;
+            const entry = RANK_MATRIX[branch.id]?.[grade.id];
+            parts.push(`<rect x="${x}" y="${y}" width="${colW}" height="${rowH}" fill="${cardBg}" stroke="${border}"/>`);
+            if (!entry || entry.na) {
+              parts.push(`<text x="${x + colW / 2}" y="${y + rowH / 2 + 4}" text-anchor="middle" font-size="11" fill="${textMuted}">N/A</text>`);
+            } else {
+              const cellSvg = getExportableSvgForCell(branch.id, grade.id);
+              parts.push(`<svg x="${x + 25}" y="${y + 12}" width="90" height="64">${cellSvg}</svg>`);
+              parts.push(`<text x="${x + colW / 2}" y="${y + 98}" text-anchor="middle" font-size="10" fill="${textMuted}">${escapeHtml(entry.abbr)}</text>`);
+            }
+          });
+        });
+
+        parts.push('</svg>');
+        triggerDownload(new Blob([parts.join('\n')], { type: 'image/svg+xml' }), 'us_armed_forces_rank_matrix.svg');
+        showToast('Exported matrix SVG.');
+      });
+
+      // Theme buttons
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+      });
+
+      // Category buttons
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.categoryFilter = btn.dataset.category;
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            const active = b.dataset.category === state.categoryFilter;
+            b.className = `cat-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
+              active
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`;
+          });
+          renderMatrix();
+        });
+      });
+
+      // Search input
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderMatrix();
+      });
+
+      // Global Normalization Mode Switcher (Raw / Stroke / Monochrome)
+// ... existing code ... -->
+      // Modal close & copy/download actions
+      document.getElementById('closeModalBtn').addEventListener('click', closeRankModal);
+      document.getElementById('rankModal').addEventListener('click', (e) => {
+        if (e.target.id === 'rankModal') closeRankModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.selectedCell) closeRankModal();
+      });
+
+      document.getElementById('copyModalSvgBtn').addEventListener('click', () => {
+        const codeEl = document.getElementById('modalSvgCode');
+        codeEl.select();
+        document.execCommand('copy');
+        showToast('Copied SVG markup to clipboard.');
+      });
+
+      document.getElementById('downloadModalSvgBtn').addEventListener('click', () => {
+        if (!state.selectedCell) return;
+        const { branchId, gradeId } = state.selectedCell;
+        const branch = BRANCHES.find(b => b.id === branchId);
+        const code = document.getElementById('modalSvgCode').value;
+        triggerDownload(new Blob([code], { type: 'image/svg+xml' }), `${branch.serviceCode}_${gradeId}.svg`);
+        showToast(`Downloaded ${branch.serviceCode}_${gradeId}.svg.`);
+      });
+
+      // Initialize UI
+      applyTheme(state.themePreference);
+      renderBranchToggles();
+      renderMatrix();
+    </script>
+  </body>
+</html>
