@@ -2,162 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>V2V Name Tag Maker v1.1 - Free for Veterans & First Responders</title>
-<style>
-  * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 16px; background: #f4f4f4; color: #222; }
-  h1 { font-size: 1.4rem; margin: 0 0 8px; }
-  p.note { font-size: 0.9rem; color: #555; margin: 0 0 16px; }
-  .container { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media (max-width: 700px) { .container { grid-template-columns: 1fr; } }
-  form { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-  label { display: block; margin-top: 12px; font-weight: 600; font-size: 0.9rem; }
-  input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
-  textarea { height: 60px; resize: vertical; }
-  button { margin-top: 16px; padding: 10px 16px; background: #1a4a7a; color: white; border: none; border-radius: 4px; font-size: 1rem; cursor: pointer; }
-  button:hover { background: #0d3a66; }
-  .preview-area { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); text-align: center; }
-  canvas { border: 1px solid #ddd; max-width: 100%; height: auto; background: white; }
-  .footer { margin-top: 24px; font-size: 0.8rem; color: #777; text-align: center; }
-</style>
+<title>V2V Name Tag Maker v1.1</title>
+<style>body{font-family:system-ui;margin:16px;background:#f4f4f4}.container{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:20px}form,.preview{background:#fff;padding:16px;border-radius:8px}canvas{border:1px solid #ccc;max-width:100%}button{margin-top:12px;padding:10px 16px;background:#1a4a7a;color:#fff;border:none;border-radius:4px}</style>
 </head>
 <body>
-<h1>V2V Name Tag Maker <span style='font-size:0.6em; color:#666; font-weight:normal;'>v1.1</span></h1>
-<p class="note">Free tool for on-the-spot custom name tags for veterans and first responders. Rank devices load from the ranks/ folder next to this file.</p>
+<h1>V2V Name Tag Maker v1.1</h1>
 <div class="container">
-  <form id="tagForm">
-    <label for="branch">Branch / Service</label>
-    <select id="branch">
-      <option value="">-- Select --</option>
-      <option value="US Army">US Army</option>
-      <option value="US Marine Corps">US Marine Corps</option>
-      <option value="US Navy">US Navy</option>
-      <option value="US Air Force">US Air Force</option>
-      <option value="US Space Force">US Space Force</option>
-      <option value="US Coast Guard">US Coast Guard</option>
-      <option value="Police">Police</option>
-      <option value="Fire">Fire</option>
-      <option value="EMS">EMS</option>
-      <option value="CERT">CERT</option>
-      <option value="Other">Other</option>
-    </select>
-    <label for="rank">Rank / Title</label>
-    <select id="rank"><option value="">-- Select branch first --</option></select>
-    <input type="text" id="rankCustom" placeholder="Or type custom rank/title" style="margin-top:6px;">
-    <label for="name">Full Name</label>
-    <input type="text" id="name" placeholder="e.g., John Doe">
-    <label for="nickname">Nickname / Call Sign / Battle Name</label>
-    <input type="text" id="nickname" placeholder="e.g., K4SCH or 'Doc'">
-    <label for="specialty">Specialty / MOS / Rate / Community / Job</label>
-    <input type="text" id="specialty" placeholder="e.g., ETC, 11B, Firefighter, Paramedic">
-    <label for="years">Years Active / Service Dates</label>
-    <input type="text" id="years" placeholder="e.g., 1995-2015 or 20 years">
-    <label for="campaigns">Campaigns / Deployments / Notes</label>
-    <textarea id="campaigns" placeholder="e.g., OIF, OEF, Gulf War"></textarea>
-    <label for="vso">VSO Affiliation</label>
-    <select id="vso">
-      <option value="">None</option>
-      <option value="VFW">VFW</option>
-      <option value="American Legion">American Legion</option>
-      <option value="DAV">DAV</option>
-      <option value="AMVETS">AMVETS</option>
-      <option value="Marine Corps League">Marine Corps League</option>
-      <option value="Vietnam Veterans of America">Vietnam Veterans of America</option>
-      <option value="Other">Other</option>
-    </select>
-    <input type="text" id="vsoCustom" placeholder="If Other, type VSO or post" style="margin-top:6px;">
-    <label for="status">Status (optional)</label>
-    <select id="status">
-      <option value="">--</option>
-      <option value="Veteran">Veteran</option>
-      <option value="Retired">Retired</option>
-      <option value="Active Duty">Active Duty</option>
-      <option value="First Responder">First Responder</option>
-      <option value="Retired First Responder">Retired First Responder</option>
-    </select>
-    <button type="button" id="generate">Generate Name Tag</button>
-    <button type="button" id="download" style="background:#2e7d32; margin-left:8px;">Download PNG</button>
+  <form>
+    <label>Branch<br><select id="branch"><option value="US Army">US Army</option></select></label><br>
+    <label>Rank<br><select id="rank"><option value="E-2">E-2</option></select></label><br>
+    <label>Name<br><input id="name" value="Test"></label><br>
+    <button type="button" id="gen">Generate</button>
   </form>
-  <div class="preview-area">
-    <h2 style="margin-top:0; font-size:1.1rem;">Preview (approx. 3" x 2" or card size)</h2>
-    <canvas id="canvas" width="900" height="600"></canvas>
-    <p style="font-size:0.85rem; color:#666; margin-top:8px;">Right-click or use Download PNG.</p>
-  </div>
+  <div class="preview"><canvas id="canvas" width="900" height="600"></canvas></div>
 </div>
-<p class="footer">v1.1 • V2V — free of charge</p>
 <script>
-const ranks = {
-  "US Army": ["E-1","E-2","E-3","E-4","E-5","E-6","E-7","E-8","E-9","W-1","W-2","W-3","W-4","W-5","O-1","O-2","O-3","O-4","O-5","O-6","O-7","O-8","O-9","O-10"],
-  "US Marine Corps": ["E-1","E-2","E-3","E-4","E-5","E-6","E-7","E-8","E-9","W-1","W-2","W-3","W-4","W-5","O-1","O-2","O-3","O-4","O-5","O-6","O-7","O-8","O-9","O-10"],
-  "US Navy": ["E-1","E-2","E-3","E-4","E-5","E-6","E-7","E-8","E-9","W-1","W-2","W-3","W-4","W-5","O-1","O-2","O-3","O-4","O-5","O-6","O-7","O-8","O-9","O-10"],
-  "US Air Force": ["E-1","E-2","E-3","E-4","E-5","E-6","E-7","E-8","E-9","O-1","O-2","O-3","O-4","O-5","O-6","O-7","O-8","O-9","O-10"],
-  "US Space Force": ["E-1","E-2","E-3","E-4","E-5","E-6","E-7","E-8","E-9","O-1","O-2","O-3","O-4","O-5","O-6","O-7","O-8","O-9","O-10"],
-  "US Coast Guard": ["E-1","E-2","E-3","E-4","E-5","E-6","E-7","E-8","E-9","W-2","W-3","W-4","O-1","O-2","O-3","O-4","O-5","O-6","O-7","O-8","O-9","O-10"],
-  "Police": ["Officer", "Corporal", "Sergeant", "Lieutenant", "Captain", "Major", "Deputy Chief", "Chief", "Sheriff", "Trooper"],
-  "Fire": ["Firefighter", "Engineer / Driver", "Lieutenant", "Captain", "Battalion Chief", "Deputy Chief", "Assistant Chief", "Fire Chief"],
-  "EMS": ["EMT", "Paramedic", "Sergeant", "Lieutenant", "Captain", "Supervisor", "Chief"],
-  "CERT": ["Member", "Team Leader", "Instructor", "Coordinator"],
-  "Other": ["Veteran", "First Responder", "Volunteer"]
-};
-const rankMap = {
-  "US Army": {"E-1":"ranks/usa_e-1.svg","E-2":"ranks/usa_e-2.svg","E-3":"ranks/usa_e-3.svg","E-4":"ranks/usa_e-4.svg","E-5":"ranks/usa_e-5.svg","E-6":"ranks/usa_e-6.svg","E-7":"ranks/usa_e-7.svg","E-8":"ranks/usa_e-8.svg","E-9":"ranks/usa_e-9.svg","O-1":"ranks/usa_o-1.svg","O-2":"ranks/usa_o-2.svg","O-3":"ranks/usa_o-3.svg","O-4":"ranks/usa_o-4.svg","O-5":"ranks/usa_o-5.svg","O-6":"ranks/usa_o-6.svg","O-7":"ranks/usa_o-7.svg","O-8":"ranks/usa_o-8.svg","O-9":"ranks/usa_o-9.svg","O-10":"ranks/usa_o-10.svg"},
-  "US Marine Corps": {"E-1":"ranks/usmc_e-1.svg","E-2":"ranks/usmc_e-2.svg","E-3":"ranks/usmc_e-3.svg","E-4":"ranks/usmc_e-4.svg","E-5":"ranks/usmc_e-5.svg","E-6":"ranks/usmc_e-6.svg","E-7":"ranks/usmc_e-7.svg","E-8":"ranks/usmc_e-8.svg","E-9":"ranks/usmc_e-9.svg","O-1":"ranks/usmc_o-1.svg","O-2":"ranks/usmc_o-2.svg","O-3":"ranks/usmc_o-3.svg","O-4":"ranks/usmc_o-4.svg","O-5":"ranks/usmc_o-5.svg","O-6":"ranks/usmc_o-6.svg","O-7":"ranks/usmc_o-7.svg","O-8":"ranks/usmc_o-8.svg","O-9":"ranks/usmc_o-9.svg","O-10":"ranks/usmc_o-10.svg"},
-  "US Navy": {"E-1":"ranks/usn_e-1.svg","E-2":"ranks/usn_e-2.svg","E-3":"ranks/usn_e-3.svg","E-4":"ranks/usn_e-4.svg","E-5":"ranks/usn_e-5.svg","E-6":"ranks/usn_e-6.svg","E-7":"ranks/usn_e-7.svg","E-8":"ranks/usn_e-8.svg","E-9":"ranks/usn_e-9.svg","O-1":"ranks/usn_o-1.svg","O-2":"ranks/usn_o-2.svg","O-3":"ranks/usn_o-3.svg","O-4":"ranks/usn_o-4.svg","O-5":"ranks/usn_o-5.svg","O-6":"ranks/usn_o-6.svg","O-7":"ranks/usn_o-7.svg","O-8":"ranks/usn_o-8.svg","O-9":"ranks/usn_o-9.svg","O-10":"ranks/usn_o-10.svg"},
-  "US Air Force": {"E-1":"ranks/usaf_e-1.svg","E-2":"ranks/usaf_e-2.svg","E-3":"ranks/usaf_e-3.svg","E-4":"ranks/usaf_e-4.svg","E-5":"ranks/usaf_e-5.svg","E-6":"ranks/usaf_e-6.svg","E-7":"ranks/usaf_e-7.svg","E-8":"ranks/usaf_e-8.svg","E-9":"ranks/usaf_e-9.svg","O-1":"ranks/usaf_o-1.svg","O-2":"ranks/usaf_o-2.svg","O-3":"ranks/usaf_o-3.svg","O-4":"ranks/usaf_o-4.svg","O-5":"ranks/usaf_o-5.svg","O-6":"ranks/usaf_o-6.svg","O-7":"ranks/usaf_o-7.svg","O-8":"ranks/usaf_o-8.svg","O-9":"ranks/usaf_o-9.svg","O-10":"ranks/usaf_o-10.svg"},
-  "US Space Force": {"E-1":"ranks/ussf_e-1.svg","E-2":"ranks/ussf_e-2.svg","E-3":"ranks/ussf_e-3.svg","E-4":"ranks/ussf_e-4.svg","E-5":"ranks/ussf_e-5.svg","E-6":"ranks/ussf_e-6.svg","E-7":"ranks/ussf_e-7.svg","E-8":"ranks/ussf_e-8.svg","E-9":"ranks/ussf_e-9.svg","O-1":"ranks/ussf_o-1.svg","O-2":"ranks/ussf_o-2.svg","O-3":"ranks/ussf_o-3.svg","O-4":"ranks/ussf_o-4.svg","O-5":"ranks/ussf_o-5.svg","O-6":"ranks/ussf_o-6.svg","O-7":"ranks/ussf_o-7.svg","O-8":"ranks/ussf_o-8.svg","O-9":"ranks/ussf_o-9.svg","O-10":"ranks/ussf_o-10.svg"},
-  "US Coast Guard": {"E-1":"ranks/uscg_e-1.svg","E-2":"ranks/uscg_e-2.svg","E-3":"ranks/uscg_e-3.svg","E-4":"ranks/uscg_e-4.svg","E-5":"ranks/uscg_e-5.svg","E-6":"ranks/uscg_e-6.svg","E-7":"ranks/uscg_e-7.svg","E-8":"ranks/uscg_e-8.svg","E-9":"ranks/uscg_e-9.svg","O-1":"ranks/uscg_o-1.svg","O-2":"ranks/uscg_o-2.svg","O-3":"ranks/uscg_o-3.svg","O-4":"ranks/uscg_o-4.svg","O-5":"ranks/uscg_o-5.svg","O-6":"ranks/uscg_o-6.svg","O-7":"ranks/uscg_o-7.svg","O-8":"ranks/uscg_o-8.svg","O-9":"ranks/uscg_o-9.svg","O-10":"ranks/uscg_o-10.svg"}
-};
-const branchSelect = document.getElementById('branch');
-const rankSelect = document.getElementById('rank');
-branchSelect.addEventListener('change', () => {
-  const b = branchSelect.value;
-  rankSelect.innerHTML = '<option value="">-- Select --</option>';
-  if (ranks[b]) ranks[b].forEach(r => {
-    const opt = document.createElement('option');
-    opt.value = r; opt.textContent = r;
-    rankSelect.appendChild(opt);
-  });
-});
 function generateTag() {
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = '#1a4a7a';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(10, 10, 880, 580);
-  let y = 80;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,900,600);
   ctx.fillStyle = '#1a4a7a';
   ctx.font = 'bold 32px sans-serif';
-  ctx.fillText(document.getElementById('name').value || 'NAME', 40, y);
-  y += 50;
-  ctx.font = '24px sans-serif';
-  ctx.fillStyle = '#333';
-  const rank = document.getElementById('rankCustom').value || rankSelect.value;
-  if (rank) { ctx.fillText(rank, 40, y); y += 40; }
-  if (branchSelect.value) { ctx.fillText(branchSelect.value, 40, y); y += 40; }
-  ctx.font = '18px sans-serif';
-  ['nickname','specialty','years','campaigns','vso','status'].forEach(id => {
-    const val = document.getElementById(id).value;
-    if (val) { ctx.fillText(val, 40, y); y += 30; }
-  });
-  const rankSrc = rankMap[branchSelect.value] && rankMap[branchSelect.value][rankSelect.value];
-  if (rankSrc) {
-    const img = new Image();
-    img.onload = () => { ctx.drawImage(img, 650, 80, 180, 180); };
-    img.onerror = () => { ctx.fillStyle = '#999'; ctx.fillText('(rank image missing)', 650, 120); };
-    img.src = rankSrc;
-  }
+  ctx.fillText(document.getElementById('name').value, 40, 80);
+  const img = new Image();
+  img.onload = () => { ctx.drawImage(img, 650, 80, 180, 180); };
+  img.src = 'ranks/usa_e-2.svg';
 }
-document.getElementById('generate').addEventListener('click', generateTag);
-document.getElementById('download').addEventListener('click', () => {
-  generateTag();
-  const a = document.createElement('a');
-  a.download = 'name-tag.png';
-  a.href = document.getElementById('canvas').toDataURL('image/png');
-  a.click();
-});
+document.getElementById('gen').onclick = generateTag;
 generateTag();
 </script>
 </body>
