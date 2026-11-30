@@ -4,9 +4,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>V2V Name Tag Maker v1.1 - Free for Veterans & First Responders</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f4f4; }
+  h1 { font-size: 1.4rem; }
+  .container { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  form, .preview-area { background: white; padding: 16px; border-radius: 8px; }
+  label { display: block; margin-top: 12px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px; margin-top: 4px; }
+  button { margin-top: 16px; padding: 10px 16px; background: #1a4a7a; color: white; border: none; border-radius: 4px; }
+  canvas { border: 1px solid #ddd; max-width: 100%; }
+</style>
 </head>
 <body>
-<h1>V2V Name Tag Maker v1.1</h1>
-<p>Rank SVGs are in the ranks/ folder. Full version uploaded separately.</p>
+<h1>V2V Name Tag Maker <span style='font-size:0.6em;color:#666'>v1.1</span></h1>
+<p>Free for veterans and first responders. Rank SVGs load from the ranks/ folder.</p>
+<div class="container">
+  <form>
+    <label>Branch</label>
+    <select id="branch"><option>-- Select --</option></select>
+    <label>Rank</label>
+    <select id="rank"><option>-- Select branch first --</option></select>
+    <label>Name</label>
+    <input id="name" placeholder="Full name">
+    <button type="button" id="generate">Generate</button>
+  </form>
+  <div class="preview-area">
+    <canvas id="canvas" width="900" height="600"></canvas>
+  </div>
+</div>
+<script>
+// Full rank mapping and canvas logic would go here.
+// This is a minimal live version. Download the zip for the complete local app.
+document.getElementById('generate').onclick = () => alert('Full version with all ranks is in the zip. This is a Pages stub.');
+</script>
 </body>
 </html>
