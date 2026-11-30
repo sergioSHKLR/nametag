@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>U.S. Armed Forces Rank Insignia Matrix</title>
+    <script>
+      (function () {
+        var embedded = window.parent !== window;
+        if (!embedded && !/[?&]embed=1(?:&|$)/.test(location.search)) {
+          location.replace("index.html#matrix");
+        }
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -145,7 +153,7 @@
           <span id="visibleCellsCount" class="font-mono text-slate-900 dark:text-slate-200">0</span> pay-grade slots
         </div>
         <div class="text-[11px] text-slate-500">
-          Click any cell to inspect or export individual SVG • Local ZIP SVGs render raw without normalization
+          Click a cell, then Use on name tag • Local ZIP SVGs render raw without normalization
         </div>
       </div>
 
@@ -213,6 +221,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex flex-wrap items-center gap-2">
               <button
+                id="useOnNameTagBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white cursor-pointer"
+              >
+                Use on name tag
+              </button>
+              <button
                 id="applyModalSvgBtn"
                 type="button"
                 class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
@@ -258,12 +273,12 @@
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script>
       const BRANCHES = [
-        { id: 'army', name: 'U.S. Army', shortName: 'Army', serviceCode: 'usa', accent: '#65a30d' },
-        { id: 'navy', name: 'U.S. Navy', shortName: 'Navy', serviceCode: 'usn', accent: '#38bdf8' },
-        { id: 'usmc', name: 'U.S. Marine Corps', shortName: 'Marine Corps', serviceCode: 'usmc', accent: '#f87171' },
-        { id: 'usaf', name: 'U.S. Air Force', shortName: 'Air Force', serviceCode: 'usaf', accent: '#60a5fa' },
-        { id: 'ussf', name: 'U.S. Space Force', shortName: 'Space Force', serviceCode: 'ussf', accent: '#c084fc' },
-        { id: 'uscg', name: 'U.S. Coast Guard', shortName: 'Coast Guard', serviceCode: 'uscg', accent: '#fb923c' }
+        { id: 'army', name: 'U.S. Army', shortName: 'Army', tagName: 'US Army', serviceCode: 'usa', accent: '#65a30d' },
+        { id: 'navy', name: 'U.S. Navy', shortName: 'Navy', tagName: 'US Navy', serviceCode: 'usn', accent: '#38bdf8' },
+        { id: 'usmc', name: 'U.S. Marine Corps', shortName: 'Marine Corps', tagName: 'US Marine Corps', serviceCode: 'usmc', accent: '#f87171' },
+        { id: 'usaf', name: 'U.S. Air Force', shortName: 'Air Force', tagName: 'US Air Force', serviceCode: 'usaf', accent: '#60a5fa' },
+        { id: 'ussf', name: 'U.S. Space Force', shortName: 'Space Force', tagName: 'US Space Force', serviceCode: 'ussf', accent: '#c084fc' },
+        { id: 'uscg', name: 'U.S. Coast Guard', shortName: 'Coast Guard', tagName: 'US Coast Guard', serviceCode: 'uscg', accent: '#fb923c' }
       ];
 
       const PAY_GRADES = [
@@ -1110,6 +1125,34 @@
         }
       }
 
+      function useSelectedRankOnNameTag() {
+        if (!state.selectedCell) return;
+        const { branchId, gradeId } = state.selectedCell;
+        const branch = BRANCHES.find(b => b.id === branchId);
+        const entry = RANK_MATRIX[branchId]?.[gradeId];
+        if (!branch || !entry || entry.na) return;
+        const payload = {
+          type: 'v2v:use-rank',
+          branchLabel: branch.tagName,
+          gradeCode: gradeId.toUpperCase(),
+          title: entry.title,
+          svg: getExportableSvgForCell(branchId, gradeId)
+        };
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(payload, location.origin);
+          showToast(`Sent ${branch.shortName} ${entry.abbr} to the name tag.`);
+          closeRankModal();
+          return;
+        }
+        try {
+          sessionStorage.setItem('v2v:pending-rank', JSON.stringify(payload));
+        } catch (err) {
+          /* storage can be unavailable */
+        }
+        location.href = 'index.html#nametag';
+      }
+
+      document.getElementById('useOnNameTagBtn').addEventListener('click', useSelectedRankOnNameTag);
       document.getElementById('applyModalSvgBtn').addEventListener('click', () => applyModalCustomSvg('raw'));
       document.getElementById('monochromeModalSvgBtn').addEventListener('click', () => applyModalCustomSvg('monochrome'));
 
@@ -1121,6 +1164,17 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && state.selectedCell) closeRankModal();
       });
+      window.addEventListener('message', (event) => {
+        if (event.origin !== location.origin) return;
+        if (event.data && event.data.type === 'v2v:theme') applyTheme(event.data.preference);
+      });
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'rankMatrixTheme' && event.newValue) applyTheme(event.newValue);
+      });
+      if (window.parent !== window) {
+        const embeddedTheme = document.getElementById('themeToggleGroup');
+        if (embeddedTheme) embeddedTheme.classList.add('hidden');
+      }
 
       document.getElementById('copyModalSvgBtn').addEventListener('click', () => {
         const codeEl = document.getElementById('modalSvgCode');
