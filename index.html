@@ -1,394 +1,1180 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>V2V Name Tag Maker v1.1</title>
-<script>
-  (function () {
-    const saved = localStorage.getItem("rankMatrixTheme") || "system";
-    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const isDark = saved === "dark" || (saved === "system" && prefersDark);
-    document.documentElement.classList.toggle("dark", isDark);
-  })();
-</script>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  tailwind.config = { darkMode: "class" };
-</script>
-<style>
-  html.dark { color-scheme: dark; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V2V Name Tag Maker — Typographic Edition</title>
+  <style>
+    :root {
+      --paper: #ffffff;
+      --surface: #f7f7f5;
+      --surface-2: #efefef;
+      --ink: #111111;
+      --muted: #525252;
+      --border: #d4d4d4;
+      --border-strong: #111111;
+      --accent: #0f2c59;
+      --accent-ink: #ffffff;
+      --font-display: "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", "Helvetica Neue", Arial, sans-serif;
+      --font-sans: "Inter", "Liberation Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --paper: #121212;
+      --surface: #1b1b1b;
+      --surface-2: #242424;
+      --ink: #f4f4f2;
+      --muted: #a6a6a6;
+      --border: #333333;
+      --border-strong: #f4f4f2;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        --paper: #121212;
+        --surface: #1b1b1b;
+        --surface-2: #242424;
+        --ink: #f4f4f2;
+        --muted: #a6a6a6;
+        --border: #333333;
+        --border-strong: #f4f4f2;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      background: var(--paper);
+      border-bottom: 2px solid var(--border-strong);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-tabs,
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+
+    .nav-tabs a,
+    .seg-group button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+
+    .nav-tabs a + a,
+    .seg-group button + button {
+      border-left: 1px solid var(--border-strong);
+    }
+
+    .nav-tabs a.active,
+    .seg-group button.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--border-strong);
+      padding: 18px;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-family: var(--font-mono);
+    }
+
+    .banner {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+
+    select,
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+    }
+
+    select:disabled,
+    input:disabled {
+      opacity: 0.55;
+      background: var(--surface);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: var(--font-mono);
+      cursor: pointer;
+    }
+
+    .btn.secondary {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    canvas#tagCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+    }
+
+    .meta-readout {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Matrix Styles */
+    .matrix-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+
+    .group-block {
+      margin-bottom: 22px;
+    }
+
+    .group-heading {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .rank-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .rank-cell {
+      border: 1px solid var(--border-strong);
+      background: var(--paper);
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background 0.12s ease;
+    }
+
+    .rank-cell:hover {
+      background: var(--surface);
+    }
+
+    .rank-cell-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .rank-cell-abbr {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .rank-cell-grade {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .rank-cell-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
 </head>
-<body class="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-900 dark:selection:text-sky-200 transition-colors">
-<header class="shrink-0 sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/90 backdrop-blur">
-  <div class="max-w-[1800px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">V2V Name Tag Maker</h1>
-      <p class="text-xs text-slate-600 dark:text-slate-400">v1.1 · Free for veterans and first responders · Rank devices load from the ranks/ folder</p>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>V2V Name Tag Maker</h1>
+      <p>v1.2 · Typographic Edition · Mono &amp; Two-Color on Paper White · Zero Rank Graphics</p>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <div id="appTabs" class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800" role="tablist">
-        <button class="tab" id="tab-nametag" type="button" role="tab" aria-selected="true" data-tab="nametag">Name Tag</button>
-        <button class="tab" id="tab-matrix" type="button" role="tab" aria-selected="false" data-tab="matrix">Rank Matrix</button>
+
+    <div class="controls-bar">
+      <nav class="nav-tabs" aria-label="Views">
+        <a href="#nametag" id="tab-nametag" class="active">Name Tag</a>
+        <a href="#matrix" id="tab-matrix">Rank Matrix</a>
+      </nav>
+
+      <div class="seg-group" role="group" aria-label="Color Mode">
+        <button type="button" id="mode-mono" class="active">Mono (B&amp;W)</button>
+        <button type="button" id="mode-two-color">Two-Color</button>
       </div>
-      <div id="themeToggleGroup" class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800" title="Color Theme">
-        <button data-theme="system" type="button" class="theme-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer">Auto</button>
-        <button data-theme="light" type="button" class="theme-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer">Light</button>
-        <button data-theme="dark" type="button" class="theme-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer">Dark</button>
+
+      <div class="seg-group" role="group" aria-label="UI Theme">
+        <button type="button" id="theme-auto" class="active">Auto</button>
+        <button type="button" id="theme-light">Light</button>
+        <button type="button" id="theme-dark">Dark</button>
       </div>
     </div>
-  </div>
-</header>
+  </header>
 
-<main id="nametag" class="flex-1 overflow-auto">
-  <div class="max-w-5xl mx-auto px-4 py-4">
-    <p class="mb-3 text-xs text-slate-600 dark:text-slate-400">Open Rank Matrix, choose a cell, then Use on name tag.</p>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <form id="tagForm" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-lg p-4 space-y-3">
-        <div>
-          <label for="branch" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Branch / Service</label>
-          <select id="branch" class="mt-1 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500">
-            <option value="">-- Select --</option>
-            <option value="US Army">US Army</option>
-            <option value="US Marine Corps">US Marine Corps</option>
-            <option value="US Navy">US Navy</option>
-            <option value="US Air Force">US Air Force</option>
-            <option value="US Space Force">US Space Force</option>
-            <option value="US Coast Guard">US Coast Guard</option>
-            <option value="Police">Police</option>
-            <option value="Fire">Fire</option>
-            <option value="EMS">EMS</option>
-            <option value="CERT">CERT</option>
-            <option value="Other">Other</option>
-          </select>
+  <main class="container">
+    <!-- VIEW 1: NAME TAG -->
+    <section id="view-nametag" class="view active" aria-labelledby="tab-nametag">
+      <div class="grid-2">
+        <div class="panel">
+          <h2 class="panel-title">Tag Configuration</h2>
+
+          <div class="banner">
+            <span>Select Branch/Service → Enlisted/Warrant/Officer → Specific Rank, or pick from Rank Matrix.</span>
+            <button type="button" class="btn secondary" id="jump-matrix-btn">Open Matrix</button>
+          </div>
+
+          <form id="tag-form" class="form-grid">
+            <div class="field">
+              <label for="branchSelect">1. Branch / Civil Service</label>
+              <select id="branchSelect" required></select>
+            </div>
+
+            <div class="field">
+              <label for="groupSelect">2. Enlisted / Warrant / Officer</label>
+              <select id="groupSelect" disabled required></select>
+            </div>
+
+            <div class="field">
+              <label for="rankSelect">3. Specific Rank / Title</label>
+              <select id="rankSelect" disabled required></select>
+            </div>
+
+            <div class="field">
+              <label for="customAbbrInput">Custom Abbr / Rating Override (Optional)</label>
+              <input type="text" id="customAbbrInput" placeholder="e.g. ETC, HM1, GS-12" />
+            </div>
+
+            <div class="field">
+              <label for="fullNameInput">Full Name</label>
+              <input type="text" id="fullNameInput" placeholder="e.g. Sergio Schickler" />
+            </div>
+
+            <div class="field">
+              <label for="callSignInput">Nickname / Call Sign / Battle Name</label>
+              <input type="text" id="callSignInput" placeholder="e.g. SPARKS" />
+            </div>
+
+            <div class="field">
+              <label for="specialtyInput">Specialty / MOS / Rate / Job</label>
+              <input type="text" id="specialtyInput" placeholder="e.g. Electronics Tech / 25U / 2210" />
+            </div>
+
+            <div class="field">
+              <label for="yearsInput">Years Active / Service Dates</label>
+              <input type="text" id="yearsInput" placeholder="e.g. 1997–2018" />
+            </div>
+
+            <div class="field">
+              <label for="vsoSelect">VSO Affiliation</label>
+              <select id="vsoSelect">
+                <option value="">None</option>
+                <option value="VFW">VFW</option>
+                <option value="American Legion">American Legion</option>
+                <option value="DAV">DAV</option>
+                <option value="AMVETS">AMVETS</option>
+                <option value="Marine Corps League">Marine Corps League</option>
+                <option value="Vietnam Veterans of America">Vietnam Veterans of America</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="statusSelect">Status (Optional)</label>
+              <select id="statusSelect">
+                <option value="">--</option>
+                <option value="Veteran">Veteran</option>
+                <option value="Retired">Retired</option>
+                <option value="Active Duty">Active Duty</option>
+                <option value="Civil Service">Civil Service</option>
+                <option value="First Responder">First Responder</option>
+                <option value="Retired First Responder">Retired First Responder</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="notesInput">Campaigns / Deployments / Notes</label>
+              <input type="text" id="notesInput" placeholder="e.g. Iraq · Afghanistan · JCSE" />
+            </div>
+
+            <div class="actions full">
+              <button type="submit" class="btn">Generate Name Tag</button>
+              <button type="button" class="btn secondary" id="downloadPngBtn">Download PNG</button>
+              <button type="button" class="btn secondary" id="clearFormBtn">Reset</button>
+            </div>
+          </form>
         </div>
-        <div>
-          <label for="rank" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Rank / Title</label>
-          <select id="rank" class="mt-1 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500">
-            <option value="">-- Select branch first --</option>
-          </select>
-          <input type="text" id="rankCustom" placeholder="Or type custom rank/title" class="mt-2 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500">
+
+        <div class="panel preview-wrap">
+          <h2 class="panel-title">Preview (Paper White · 1050 × 675 px)</h2>
+          <canvas id="tagCanvas" width="1050" height="675"></canvas>
+          <div class="meta-readout">
+            <span id="readout-palette">Palette: Mono (Paper White + Ink Black)</span>
+            <span id="readout-grade">Paygrade: —</span>
+          </div>
         </div>
-        <div>
-          <label for="name" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Full Name</label>
-          <input type="text" id="name" placeholder="e.g., John Doe" class="mt-1 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500">
+      </div>
+    </section>
+
+    <!-- VIEW 2: RANK MATRIX -->
+    <section id="view-matrix" class="view" aria-labelledby="tab-matrix">
+      <div class="panel">
+        <h2 class="panel-title">Rank &amp; Grade Matrix (Click Any Cell to Load Into Name Tag)</h2>
+        <div class="matrix-controls">
+          <div class="field">
+            <label for="matrixBranchFilter">Branch / Civil Service</label>
+            <select id="matrixBranchFilter"></select>
+          </div>
+          <div class="field">
+            <label for="matrixGroupFilter">Personnel Category</label>
+            <select id="matrixGroupFilter">
+              <option value="ALL">All Groups</option>
+              <option value="Enlisted">Enlisted</option>
+              <option value="Warrant">Warrant</option>
+              <option value="Officer">Officer</option>
+              <option value="Civilian / Responder">Civilian / Responder</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label for="nickname" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Nickname / Call Sign / Battle Name</label>
-          <input type="text" id="nickname" placeholder="e.g., K4SCH or 'Doc'" class="mt-1 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500">
-        </div>
-        <div>
-          <label for="specialty" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Specialty / MOS / Rate / Community / Job</label>
-          <input type="text" id="specialty" placeholder="e.g., ETC, 11B, Firefighter, Paramedic" class="mt-1 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500">
-        </div>
-        <div>
-          <label for="years" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Years Active / Service Dates</label>
-          <input type="text" id="years" placeholder="e.g., 1995-2015 or 20 years" class="mt-1 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500">
-        </div>
-        <div>
-          <label for="campaigns" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Campaigns / Deployments / Notes</label>
-          <textarea id="campaigns" placeholder="e.g., OIF, OEF, Gulf War" class="mt-1 w-full h-16 resize-y rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500"></textarea>
-        </div>
-        <div>
-          <label for="vso" class="block text-xs font-medium text-slate-700 dark:text-slate-300">VSO Affiliation</label>
-          <select id="vso" class="mt-1 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500">
-            <option value="">None</option>
-            <option value="VFW">VFW</option>
-            <option value="American Legion">American Legion</option>
-            <option value="DAV">DAV</option>
-            <option value="AMVETS">AMVETS</option>
-            <option value="Marine Corps League">Marine Corps League</option>
-            <option value="Vietnam Veterans of America">Vietnam Veterans of America</option>
-            <option value="Other">Other</option>
-          </select>
-          <input type="text" id="vsoCustom" placeholder="If Other, type VSO or post" class="mt-2 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500">
-        </div>
-        <div>
-          <label for="status" class="block text-xs font-medium text-slate-700 dark:text-slate-300">Status (optional)</label>
-          <select id="status" class="mt-1 w-full rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500">
-            <option value="">--</option>
-            <option value="Veteran">Veteran</option>
-            <option value="Retired">Retired</option>
-            <option value="Active Duty">Active Duty</option>
-            <option value="First Responder">First Responder</option>
-            <option value="Retired First Responder">Retired First Responder</option>
-          </select>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button type="button" id="generate" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white transition cursor-pointer">Generate Name Tag</button>
-          <button type="button" id="download" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700 transition cursor-pointer">Download PNG</button>
-        </div>
-      </form>
-      <section class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-lg p-4 h-fit">
-        <h2 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Preview</h2>
-        <div class="rounded-xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 flex justify-center">
-          <canvas id="canvas" width="900" height="600" class="w-full h-auto bg-white rounded-lg"></canvas>
-        </div>
-        <p class="mt-3 text-[11px] text-slate-500">v1.1 · V2V — free of charge</p>
-      </section>
-    </div>
-  </div>
-</main>
+        <div id="matrixContainer"></div>
+      </div>
+    </section>
+  </main>
 
-<div id="matrix" class="hidden flex-1 min-h-0 flex flex-col" role="tabpanel">
-  <iframe id="matrixFrame" title="Rank Matrix" class="w-full flex-1 min-h-0 border-0 bg-slate-50 dark:bg-slate-950"></iframe>
-</div>
-
-<script>
-const ENLISTED = ["E-1","E-2","E-3","E-4","E-5","E-6","E-7","E-8","E-9"];
-const WARRANT = ["W-1","W-2","W-3","W-4","W-5"];
-const OFFICER = ["O-1","O-2","O-3","O-4","O-5","O-6","O-7","O-8","O-9","O-10","O-11"];
-
-const BRANCH_META = {
-  "US Army": { code: "usa", grades: [...ENLISTED, ...WARRANT, ...OFFICER] },
-  "US Marine Corps": { code: "usmc", grades: [...ENLISTED, ...WARRANT, ...OFFICER.filter(g => g !== "O-11")] },
-  "US Navy": { code: "usn", grades: [...ENLISTED, ...WARRANT, ...OFFICER] },
-  "US Air Force": { code: "usaf", grades: [...ENLISTED, ...WARRANT, ...OFFICER] },
-  "US Space Force": { code: "ussf", grades: [...ENLISTED, ...OFFICER.filter(g => g !== "O-11")] },
-  "US Coast Guard": { code: "uscg", grades: [...ENLISTED, "W-2", "W-3", "W-4", ...OFFICER.filter(g => g !== "O-11")] }
-};
-
-const ranks = {
-  ...Object.fromEntries(Object.entries(BRANCH_META).map(([name, meta]) => [name, meta.grades])),
-  "Police": ["Officer", "Corporal", "Sergeant", "Lieutenant", "Captain", "Major", "Deputy Chief", "Chief", "Sheriff", "Trooper"],
-  "Fire": ["Firefighter", "Engineer / Driver", "Lieutenant", "Captain", "Battalion Chief", "Deputy Chief", "Assistant Chief", "Fire Chief"],
-  "EMS": ["EMT", "Paramedic", "Sergeant", "Lieutenant", "Captain", "Supervisor", "Chief"],
-  "CERT": ["Member", "Team Leader", "Instructor", "Coordinator"],
-  "Other": ["Veteran", "First Responder", "Volunteer"]
-};
-
-const TAB_ACTIVE = "tab px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs";
-const TAB_IDLE = "tab px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
-
-const branchSelect = document.getElementById("branch");
-const rankSelect = document.getElementById("rank");
-let pendingRankSvg = "";
-let pendingObjectUrl = "";
-let applyingRank = false;
-let themePreference = localStorage.getItem("rankMatrixTheme") || "system";
-
-function paintTabs(tabId) {
-  document.querySelectorAll("#appTabs .tab").forEach(el => {
-    const on = el.dataset.tab === tabId;
-    el.className = on ? TAB_ACTIVE : TAB_IDLE;
-    el.setAttribute("aria-selected", on ? "true" : "false");
-  });
-}
-
-function showTab(id) {
-  const tabId = id === "matrix" ? "matrix" : "nametag";
-  document.getElementById("nametag").classList.toggle("hidden", tabId !== "nametag");
-  const matrix = document.getElementById("matrix");
-  matrix.classList.toggle("hidden", tabId !== "matrix");
-  paintTabs(tabId);
-  if (tabId === "matrix") {
-    const frame = document.getElementById("matrixFrame");
-    if (!frame.getAttribute("src")) frame.src = "us-ranks.html?embed=1";
-  }
-  const nextHash = "#" + tabId;
-  if (location.hash !== nextHash) history.replaceState(null, "", nextHash);
-}
-
-function applyTheme(preference) {
-  themePreference = preference || "system";
-  localStorage.setItem("rankMatrixTheme", themePreference);
-  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const isDark = themePreference === "dark" || (themePreference === "system" && prefersDark);
-  document.documentElement.classList.toggle("dark", isDark);
-  document.querySelectorAll("#themeToggleGroup .theme-btn").forEach(btn => {
-    const active = btn.dataset.theme === themePreference;
-    btn.className = `theme-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer ${
-      active
-        ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
-        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-    }`;
-  });
-  const frame = document.getElementById("matrixFrame");
-  if (frame && frame.contentWindow && frame.getAttribute("src")) {
-    frame.contentWindow.postMessage({ type: "v2v:theme", preference: themePreference }, location.origin);
-  }
-}
-
-function fillRankOptions(branchName) {
-  rankSelect.innerHTML = '<option value="">-- Select --</option>';
-  (ranks[branchName] || []).forEach(grade => {
-    const opt = document.createElement("option");
-    opt.value = grade;
-    opt.textContent = grade;
-    rankSelect.appendChild(opt);
-  });
-}
-
-function rankFileFor(branchLabel, gradeCode) {
-  const meta = BRANCH_META[branchLabel];
-  if (!meta || !gradeCode || !meta.grades.includes(gradeCode)) return "";
-  return `ranks/${meta.code}_${gradeCode.toLowerCase()}.svg`;
-}
-
-function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-  const words = String(text).split(/\s+/).filter(Boolean);
-  let line = "";
-  let used = 0;
-  for (let i = 0; i < words.length; i++) {
-    const test = line ? `${line} ${words[i]}` : words[i];
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, y);
-      y += lineHeight;
-      used += 1;
-      line = words[i];
-      if (used >= maxLines) return y;
-    } else {
-      line = test;
-    }
-  }
-  if (line && used < maxLines) {
-    ctx.fillText(line, x, y);
-    y += lineHeight;
-  }
-  return y;
-}
-
-function generateTag() {
-  const canvas = document.getElementById("canvas");
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#1a4a7a";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(10, 10, 880, 580);
-
-  const name = document.getElementById("name").value.trim() || "NAME";
-  const rankLabel = document.getElementById("rankCustom").value.trim() || rankSelect.value;
-  const branch = branchSelect.value;
-  const nickname = document.getElementById("nickname").value.trim();
-  const specialty = document.getElementById("specialty").value.trim();
-  const years = document.getElementById("years").value.trim();
-  const campaigns = document.getElementById("campaigns").value.trim();
-  const vsoSel = document.getElementById("vso").value;
-  const vsoCustom = document.getElementById("vsoCustom").value.trim();
-  const vso = vsoSel === "Other" ? vsoCustom : vsoSel;
-  const status = document.getElementById("status").value;
-
-  ctx.fillStyle = "#1a4a7a";
-  ctx.font = "bold 36px sans-serif";
-  ctx.fillText(name, 40, 72);
-  ctx.fillStyle = "#333";
-  ctx.font = "24px sans-serif";
-  let y = 118;
-  const lines = [
-    rankLabel,
-    branch,
-    nickname ? `"${nickname}"` : "",
-    specialty,
-    years,
-    campaigns,
-    vso ? `VSO: ${vso}` : "",
-    status
-  ].filter(Boolean);
-  lines.forEach(line => {
-    y = wrapText(ctx, line, 40, y, 560, 34, 3);
-  });
-
-  const svgText = pendingRankSvg;
-  const file = svgText ? "" : rankFileFor(branch, rankSelect.value);
-  if (!svgText && !file) return Promise.resolve();
-
-  return new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => {
-      ctx.drawImage(img, 660, 48, 200, 200);
-      resolve();
+  <script>
+    // Service-accurate rank & paygrade catalog:
+    // Branch -> Group ("Enlisted" | "Warrant" | "Officer" | "Civilian / Responder") -> Ranks [{ abbr, title, grade }]
+    const SERVICE_CATALOG = {
+      "US Army": {
+        accent: "#3B4D2B",
+        groups: {
+          Enlisted: [
+            { abbr: "PV1", title: "Private", grade: "E-1" },
+            { abbr: "PV2", title: "Private Second Class", grade: "E-2" },
+            { abbr: "PFC", title: "Private First Class", grade: "E-3" },
+            { abbr: "SPC", title: "Specialist", grade: "E-4" },
+            { abbr: "CPL", title: "Corporal", grade: "E-4" },
+            { abbr: "SGT", title: "Sergeant", grade: "E-5" },
+            { abbr: "SSG", title: "Staff Sergeant", grade: "E-6" },
+            { abbr: "SFC", title: "Sergeant First Class", grade: "E-7" },
+            { abbr: "MSG", title: "Master Sergeant", grade: "E-8" },
+            { abbr: "1SG", title: "First Sergeant", grade: "E-8" },
+            { abbr: "SGM", title: "Sergeant Major", grade: "E-9" },
+            { abbr: "CSM", title: "Command Sergeant Major", grade: "E-9" }
+          ],
+          Warrant: [
+            { abbr: "WO1", title: "Warrant Officer 1", grade: "W-1" },
+            { abbr: "CW2", title: "Chief Warrant Officer 2", grade: "W-2" },
+            { abbr: "CW3", title: "Chief Warrant Officer 3", grade: "W-3" },
+            { abbr: "CW4", title: "Chief Warrant Officer 4", grade: "W-4" },
+            { abbr: "CW5", title: "Chief Warrant Officer 5", grade: "W-5" }
+          ],
+          Officer: [
+            { abbr: "2LT", title: "Second Lieutenant", grade: "O-1" },
+            { abbr: "1LT", title: "First Lieutenant", grade: "O-2" },
+            { abbr: "CPT", title: "Captain", grade: "O-3" },
+            { abbr: "Capt", title: "Captain (Alt. Style)", grade: "O-3" },
+            { abbr: "MAJ", title: "Major", grade: "O-4" },
+            { abbr: "LTC", title: "Lieutenant Colonel", grade: "O-5" },
+            { abbr: "COL", title: "Colonel", grade: "O-6" },
+            { abbr: "BG", title: "Brigadier General", grade: "O-7" },
+            { abbr: "MG", title: "Major General", grade: "O-8" },
+            { abbr: "LTG", title: "Lieutenant General", grade: "O-9" },
+            { abbr: "GEN", title: "General", grade: "O-10" }
+          ]
+        }
+      },
+      "US Marine Corps": {
+        accent: "#8B1E1E",
+        groups: {
+          Enlisted: [
+            { abbr: "Pvt", title: "Private", grade: "E-1" },
+            { abbr: "PFC", title: "Private First Class", grade: "E-2" },
+            { abbr: "LCpl", title: "Lance Corporal", grade: "E-3" },
+            { abbr: "Cpl", title: "Corporal", grade: "E-4" },
+            { abbr: "Sgt", title: "Sergeant", grade: "E-5" },
+            { abbr: "SSgt", title: "Staff Sergeant", grade: "E-6" },
+            { abbr: "GySgt", title: "Gunnery Sergeant", grade: "E-7" },
+            { abbr: "MSgt", title: "Master Sergeant", grade: "E-8" },
+            { abbr: "1stSgt", title: "First Sergeant", grade: "E-8" },
+            { abbr: "MGySgt", title: "Master Gunnery Sergeant", grade: "E-9" },
+            { abbr: "SgtMaj", title: "Sergeant Major", grade: "E-9" }
+          ],
+          Warrant: [
+            { abbr: "WO", title: "Warrant Officer", grade: "W-1" },
+            { abbr: "CWO2", title: "Chief Warrant Officer 2", grade: "W-2" },
+            { abbr: "CWO3", title: "Chief Warrant Officer 3", grade: "W-3" },
+            { abbr: "CWO4", title: "Chief Warrant Officer 4", grade: "W-4" },
+            { abbr: "CWO5", title: "Chief Warrant Officer 5", grade: "W-5" }
+          ],
+          Officer: [
+            { abbr: "2ndLt", title: "Second Lieutenant", grade: "O-1" },
+            { abbr: "1stLt", title: "First Lieutenant", grade: "O-2" },
+            { abbr: "Capt", title: "Captain", grade: "O-3" },
+            { abbr: "Maj", title: "Major", grade: "O-4" },
+            { abbr: "LtCol", title: "Lieutenant Colonel", grade: "O-5" },
+            { abbr: "Col", title: "Colonel", grade: "O-6" },
+            { abbr: "BGen", title: "Brigadier General", grade: "O-7" },
+            { abbr: "MajGen", title: "Major General", grade: "O-8" },
+            { abbr: "LtGen", title: "Lieutenant General", grade: "O-9" },
+            { abbr: "Gen", title: "General", grade: "O-10" }
+          ]
+        }
+      },
+      "US Navy": {
+        accent: "#0F2C59",
+        groups: {
+          Enlisted: [
+            { abbr: "SR", title: "Seaman Recruit", grade: "E-1" },
+            { abbr: "SA", title: "Seaman Apprentice", grade: "E-2" },
+            { abbr: "SN", title: "Seaman", grade: "E-3" },
+            { abbr: "PO3", title: "Petty Officer Third Class", grade: "E-4" },
+            { abbr: "PO2", title: "Petty Officer Second Class", grade: "E-5" },
+            { abbr: "PO1", title: "Petty Officer First Class", grade: "E-6" },
+            { abbr: "CPO", title: "Chief Petty Officer", grade: "E-7" },
+            { abbr: "SCPO", title: "Senior Chief Petty Officer", grade: "E-8" },
+            { abbr: "MCPO", title: "Master Chief Petty Officer", grade: "E-9" }
+          ],
+          Warrant: [
+            { abbr: "WO1", title: "Warrant Officer 1", grade: "W-1" },
+            { abbr: "CWO2", title: "Chief Warrant Officer 2", grade: "W-2" },
+            { abbr: "CWO3", title: "Chief Warrant Officer 3", grade: "W-3" },
+            { abbr: "CWO4", title: "Chief Warrant Officer 4", grade: "W-4" },
+            { abbr: "CWO5", title: "Chief Warrant Officer 5", grade: "W-5" }
+          ],
+          Officer: [
+            { abbr: "ENS", title: "Ensign", grade: "O-1" },
+            { abbr: "LTJG", title: "Lieutenant Junior Grade", grade: "O-2" },
+            { abbr: "LT", title: "Lieutenant", grade: "O-3" },
+            { abbr: "LCDR", title: "Lieutenant Commander", grade: "O-4" },
+            { abbr: "CDR", title: "Commander", grade: "O-5" },
+            { abbr: "CAPT", title: "Captain", grade: "O-6" },
+            { abbr: "RDML", title: "Rear Admiral (Lower Half)", grade: "O-7" },
+            { abbr: "RADM", title: "Rear Admiral (Upper Half)", grade: "O-8" },
+            { abbr: "VADM", title: "Vice Admiral", grade: "O-9" },
+            { abbr: "ADM", title: "Admiral", grade: "O-10" }
+          ]
+        }
+      },
+      "US Air Force": {
+        accent: "#1D4E89",
+        groups: {
+          Enlisted: [
+            { abbr: "AB", title: "Airman Basic", grade: "E-1" },
+            { abbr: "Amn", title: "Airman", grade: "E-2" },
+            { abbr: "A1C", title: "Airman First Class", grade: "E-3" },
+            { abbr: "SrA", title: "Senior Airman", grade: "E-4" },
+            { abbr: "SSgt", title: "Staff Sergeant", grade: "E-5" },
+            { abbr: "TSgt", title: "Technical Sergeant", grade: "E-6" },
+            { abbr: "MSgt", title: "Master Sergeant", grade: "E-7" },
+            { abbr: "SMSgt", title: "Senior Master Sergeant", grade: "E-8" },
+            { abbr: "CMSgt", title: "Chief Master Sergeant", grade: "E-9" }
+          ],
+          Officer: [
+            { abbr: "2d Lt", title: "Second Lieutenant", grade: "O-1" },
+            { abbr: "1st Lt", title: "First Lieutenant", grade: "O-2" },
+            { abbr: "Capt", title: "Captain", grade: "O-3" },
+            { abbr: "Maj", title: "Major", grade: "O-4" },
+            { abbr: "Lt Col", title: "Lieutenant Colonel", grade: "O-5" },
+            { abbr: "Col", title: "Colonel", grade: "O-6" },
+            { abbr: "Brig Gen", title: "Brigadier General", grade: "O-7" },
+            { abbr: "Maj Gen", title: "Major General", grade: "O-8" },
+            { abbr: "Lt Gen", title: "Lieutenant General", grade: "O-9" },
+            { abbr: "Gen", title: "General", grade: "O-10" }
+          ]
+        }
+      },
+      "US Space Force": {
+        accent: "#1B365D",
+        groups: {
+          Enlisted: [
+            { abbr: "Spc1", title: "Specialist 1", grade: "E-1" },
+            { abbr: "Spc2", title: "Specialist 2", grade: "E-2" },
+            { abbr: "Spc3", title: "Specialist 3", grade: "E-3" },
+            { abbr: "Spc4", title: "Specialist 4", grade: "E-4" },
+            { abbr: "Sgt", title: "Sergeant", grade: "E-5" },
+            { abbr: "TSgt", title: "Technical Sergeant", grade: "E-6" },
+            { abbr: "MSgt", title: "Master Sergeant", grade: "E-7" },
+            { abbr: "SMSgt", title: "Senior Master Sergeant", grade: "E-8" },
+            { abbr: "CMSgt", title: "Chief Master Sergeant", grade: "E-9" }
+          ],
+          Officer: [
+            { abbr: "2d Lt", title: "Second Lieutenant", grade: "O-1" },
+            { abbr: "1st Lt", title: "First Lieutenant", grade: "O-2" },
+            { abbr: "Capt", title: "Captain", grade: "O-3" },
+            { abbr: "Maj", title: "Major", grade: "O-4" },
+            { abbr: "Lt Col", title: "Lieutenant Colonel", grade: "O-5" },
+            { abbr: "Col", title: "Colonel", grade: "O-6" }
+          ]
+        }
+      },
+      "US Coast Guard": {
+        accent: "#0F2C59",
+        groups: {
+          Enlisted: [
+            { abbr: "SR", title: "Seaman Recruit", grade: "E-1" },
+            { abbr: "SA", title: "Seaman Apprentice", grade: "E-2" },
+            { abbr: "SN", title: "Seaman", grade: "E-3" },
+            { abbr: "PO3", title: "Petty Officer Third Class", grade: "E-4" },
+            { abbr: "PO2", title: "Petty Officer Second Class", grade: "E-5" },
+            { abbr: "PO1", title: "Petty Officer First Class", grade: "E-6" },
+            { abbr: "CPO", title: "Chief Petty Officer", grade: "E-7" },
+            { abbr: "SCPO", title: "Senior Chief Petty Officer", grade: "E-8" },
+            { abbr: "MCPO", title: "Master Chief Petty Officer", grade: "E-9" }
+          ],
+          Warrant: [
+            { abbr: "WO2", title: "Chief Warrant Officer 2", grade: "W-2" },
+            { abbr: "WO3", title: "Chief Warrant Officer 3", grade: "W-3" },
+            { abbr: "WO4", title: "Chief Warrant Officer 4", grade: "W-4" }
+          ],
+          Officer: [
+            { abbr: "ENS", title: "Ensign", grade: "O-1" },
+            { abbr: "LTJG", title: "Lieutenant Junior Grade", grade: "O-2" },
+            { abbr: "LT", title: "Lieutenant", grade: "O-3" },
+            { abbr: "LCDR", title: "Lieutenant Commander", grade: "O-4" },
+            { abbr: "CDR", title: "Commander", grade: "O-5" },
+            { abbr: "CAPT", title: "Captain", grade: "O-6" },
+            { abbr: "RDML", title: "Rear Admiral (Lower Half)", grade: "O-7" },
+            { abbr: "RADM", title: "Rear Admiral (Upper Half)", grade: "O-8" }
+          ]
+        }
+      },
+      "Civil Service": {
+        accent: "#2B3A4A",
+        groups: {
+          "Civilian / Responder": [
+            { abbr: "CIV", title: "Civil Servant", grade: "CIV" },
+            { abbr: "GS", title: "General Schedule", grade: "GS" },
+            { abbr: "WG", title: "Wage Grade / Trades", grade: "WG" },
+            { abbr: "SPEC", title: "Technical Specialist", grade: "SPEC" },
+            { abbr: "SUPV", title: "Supervisor / Lead", grade: "SUPV" },
+            { abbr: "DIR", title: "Director / Chief", grade: "EXEC" }
+          ]
+        }
+      },
+      "Police": {
+        accent: "#0F2C59",
+        groups: {
+          "Civilian / Responder": [
+            { abbr: "OFC", title: "Police Officer", grade: "LINE" },
+            { abbr: "DET", title: "Detective", grade: "INV" },
+            { abbr: "SGT", title: "Sergeant", grade: "SUPV" },
+            { abbr: "LT", title: "Lieutenant", grade: "CMD" },
+            { abbr: "CAPT", title: "Captain", grade: "CMD" },
+            { abbr: "CHIEF", title: "Chief of Police", grade: "EXEC" }
+          ]
+        }
+      },
+      "Fire": {
+        accent: "#B22222",
+        groups: {
+          "Civilian / Responder": [
+            { abbr: "FF", title: "Firefighter", grade: "LINE" },
+            { abbr: "ENG", title: "Driver / Engineer", grade: "APP" },
+            { abbr: "LT", title: "Lieutenant", grade: "SUPV" },
+            { abbr: "CAPT", title: "Captain", grade: "CMD" },
+            { abbr: "BC", title: "Battalion Chief", grade: "CMD" },
+            { abbr: "CHIEF", title: "Fire Chief", grade: "EXEC" }
+          ]
+        }
+      },
+      "EMS": {
+        accent: "#9A3412",
+        groups: {
+          "Civilian / Responder": [
+            { abbr: "EMR", title: "Emergency Medical Responder", grade: "LINE" },
+            { abbr: "EMT", title: "Emergency Medical Technician", grade: "LINE" },
+            { abbr: "AEMT", title: "Advanced EMT", grade: "ADV" },
+            { abbr: "PM", title: "Paramedic", grade: "ALS" },
+            { abbr: "SUPV", title: "Field Supervisor", grade: "SUPV" },
+            { abbr: "CHIEF", title: "EMS Chief", grade: "EXEC" }
+          ]
+        }
+      },
+      "CERT": {
+        accent: "#9A3412",
+        groups: {
+          "Civilian / Responder": [
+            { abbr: "VOL", title: "CERT Volunteer", grade: "CERT" },
+            { abbr: "TL", title: "Team Leader", grade: "LEAD" },
+            { abbr: "IC", title: "Incident Commander", grade: "CMD" }
+          ]
+        }
+      },
+      "Other": {
+        accent: "#333333",
+        groups: {
+          "Civilian / Responder": [
+            { abbr: "MEM", title: "Member", grade: "GEN" },
+            { abbr: "TECH", title: "Technician", grade: "TECH" },
+            { abbr: "LEAD", title: "Lead / Coordinator", grade: "LEAD" }
+          ]
+        }
+      }
     };
-    img.onerror = () => resolve();
-    if (svgText) {
-      if (pendingObjectUrl) URL.revokeObjectURL(pendingObjectUrl);
-      pendingObjectUrl = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml" }));
-      img.src = pendingObjectUrl;
-    } else {
-      img.src = file;
+
+    const state = {
+      colorMode: "mono", // "mono" | "two-color"
+      branch: "US Navy",
+      group: "Enlisted",
+      rankIndex: 6,
+      customAbbr: "",
+      fullName: "",
+      callSign: "",
+      specialty: "",
+      years: "",
+      vso: "",
+      status: "",
+      notes: ""
+    };
+
+    const branchSelect = document.getElementById("branchSelect");
+    const groupSelect = document.getElementById("groupSelect");
+    const rankSelect = document.getElementById("rankSelect");
+    const customAbbrInput = document.getElementById("customAbbrInput");
+    const fullNameInput = document.getElementById("fullNameInput");
+    const callSignInput = document.getElementById("callSignInput");
+    const specialtyInput = document.getElementById("specialtyInput");
+    const yearsInput = document.getElementById("yearsInput");
+    const vsoSelect = document.getElementById("vsoSelect");
+    const statusSelect = document.getElementById("statusSelect");
+    const notesInput = document.getElementById("notesInput");
+    const canvas = document.getElementById("tagCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function initBranches() {
+      const branches = Object.keys(SERVICE_CATALOG);
+      branchSelect.innerHTML = branches.map(b => `<option value="${b}">${b}</option>`).join("");
+      branchSelect.value = state.branch;
+
+      const matrixBranchFilter = document.getElementById("matrixBranchFilter");
+      matrixBranchFilter.innerHTML = `<option value="ALL">All Branches &amp; Services</option>` +
+        branches.map(b => `<option value="${b}">${b}</option>`).join("");
     }
-  });
-}
 
-function applyRankFromMatrix(data) {
-  if (!data || data.type !== "v2v:use-rank") return;
-  if (!BRANCH_META[data.branchLabel]) return;
-  const gradeCode = String(data.gradeCode || "");
-  if (!BRANCH_META[data.branchLabel].grades.includes(gradeCode)) return;
-  const svg = typeof data.svg === "string" && data.svg.includes("<svg") && data.svg.length < 2000000
-    ? data.svg
-    : "";
-  applyingRank = true;
-  branchSelect.value = data.branchLabel;
-  fillRankOptions(data.branchLabel);
-  rankSelect.value = gradeCode;
-  document.getElementById("rankCustom").value = String(data.title || "");
-  pendingRankSvg = svg;
-  applyingRank = false;
-  showTab("nametag");
-  generateTag();
-}
+    function populateGroups(selectedBranch, preferredGroup = "") {
+      const branchObj = SERVICE_CATALOG[selectedBranch];
+      const groupKeys = branchObj ? Object.keys(branchObj.groups) : [];
+      groupSelect.disabled = groupKeys.length === 0;
+      groupSelect.innerHTML = groupKeys.map(g => `<option value="${g}">${g}</option>`).join("");
 
-document.querySelectorAll("#appTabs .tab").forEach(btn => {
-  btn.addEventListener("click", () => showTab(btn.dataset.tab));
-});
-document.querySelectorAll("#themeToggleGroup .theme-btn").forEach(btn => {
-  btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
-});
-document.getElementById("matrixFrame").addEventListener("load", () => {
-  const frame = document.getElementById("matrixFrame");
-  if (frame.contentWindow) {
-    frame.contentWindow.postMessage({ type: "v2v:theme", preference: themePreference }, location.origin);
-  }
-});
+      const targetGroup = groupKeys.includes(preferredGroup) ? preferredGroup : (groupKeys[0] || "");
+      groupSelect.value = targetGroup;
+      state.group = targetGroup;
 
-branchSelect.addEventListener("change", () => {
-  if (!applyingRank) pendingRankSvg = "";
-  fillRankOptions(branchSelect.value);
-});
-rankSelect.addEventListener("change", () => {
-  if (!applyingRank) pendingRankSvg = "";
-});
+      populateRanks(selectedBranch, targetGroup, 0);
+    }
 
-document.getElementById("generate").addEventListener("click", () => { generateTag(); });
-document.getElementById("download").addEventListener("click", async () => {
-  await generateTag();
-  const a = document.createElement("a");
-  a.download = "name-tag.png";
-  a.href = document.getElementById("canvas").toDataURL("image/png");
-  a.click();
-});
+    function populateRanks(selectedBranch, selectedGroup, preferredIndex = 0) {
+      const ranks = SERVICE_CATALOG[selectedBranch]?.groups?.[selectedGroup] || [];
+      rankSelect.disabled = ranks.length === 0;
+      rankSelect.innerHTML = ranks
+        .map((r, idx) => `<option value="${idx}">${r.abbr} — ${r.title} (${r.grade})</option>`)
+        .join("");
 
-window.addEventListener("message", (event) => {
-  if (event.origin !== location.origin) return;
-  if (event.data && event.data.type === "v2v:theme") {
-    applyTheme(event.data.preference);
-    return;
-  }
-  applyRankFromMatrix(event.data);
-});
-window.addEventListener("storage", (event) => {
-  if (event.key === "rankMatrixTheme" && event.newValue) applyTheme(event.newValue);
-});
-window.addEventListener("hashchange", () => {
-  showTab(location.hash === "#matrix" ? "matrix" : "nametag");
-});
+      const safeIdx = Math.min(Math.max(preferredIndex, 0), Math.max(ranks.length - 1, 0));
+      rankSelect.value = String(safeIdx);
+      state.rankIndex = safeIdx;
+    }
 
-try {
-  const stored = sessionStorage.getItem("v2v:pending-rank");
-  if (stored) {
-    sessionStorage.removeItem("v2v:pending-rank");
-    applyRankFromMatrix(JSON.parse(stored));
-  }
-} catch (err) {
-  /* ignore a bad stored payload */
-}
+    function getActiveRank() {
+      const ranks = SERVICE_CATALOG[state.branch]?.groups?.[state.group] || [];
+      const baseRank = ranks[state.rankIndex] || { abbr: "RANK", title: "Rank", grade: "—" };
+      const override = state.customAbbr.trim();
+      return {
+        abbr: override || baseRank.abbr,
+        title: baseRank.title,
+        grade: baseRank.grade
+      };
+    }
 
-applyTheme(themePreference);
-showTab(location.hash === "#matrix" ? "matrix" : "nametag");
-generateTag();
-</script>
+    function drawNameTag() {
+      const W = canvas.width;
+      const H = canvas.height;
+      const paper = "#FFFFFF";
+      const ink = "#111111";
+      const muted = "#4A4A4A";
+      const rule = "#222222";
+      const branchAccent = SERVICE_CATALOG[state.branch]?.accent || "#111111";
+      const accent = state.colorMode === "two-color" ? branchAccent : ink;
+      const rank = getActiveRank();
+
+      // Paper white background
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer border
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+
+      // Header band (Branch + Group + Status)
+      const headerH = 74;
+      ctx.fillStyle = state.colorMode === "two-color" ? accent : ink;
+      ctx.fillRect(21, 21, W - 42, headerH);
+
+      ctx.fillStyle = paper;
+      ctx.font = `700 28px ${getComputedStyle(document.documentElement).getPropertyValue("--font-mono")}`;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      const branchLine = `${state.branch.toUpperCase()}  ·  ${state.group.toUpperCase()}`;
+      ctx.fillText(branchLine, 42, 21 + headerH / 2);
+
+      if (state.status) {
+        ctx.textAlign = "right";
+        ctx.font = `700 24px ${getComputedStyle(document.documentElement).getPropertyValue("--font-mono")}`;
+        ctx.fillText(`[${state.status.toUpperCase()}]`, W - 42, 21 + headerH / 2);
+      }
+
+      // Left Typographic Spine (Rank Abbr + Paygrade E/W/O)
+      const spineW = 300;
+      const bodyTop = 21 + headerH;
+      const footerH = 72;
+      const bodyBottom = H - 21 - footerH;
+      const bodyH = bodyBottom - bodyTop;
+
+      if (state.colorMode === "two-color") {
+        ctx.fillStyle = "#F5F7FA";
+        ctx.fillRect(21, bodyTop, spineW, bodyH);
+      }
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(21 + spineW, bodyTop);
+      ctx.lineTo(21 + spineW, bodyBottom);
+      ctx.stroke();
+
+      // Rank abbreviation (auto-fit)
+      ctx.fillStyle = state.colorMode === "two-color" ? accent : ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      let abbrSize = 96;
+      ctx.font = `800 ${abbrSize}px ${getComputedStyle(document.documentElement).getPropertyValue("--font-display")}`;
+      while (ctx.measureText(rank.abbr).width > spineW - 44 && abbrSize > 38) {
+        abbrSize -= 4;
+        ctx.font = `800 ${abbrSize}px ${getComputedStyle(document.documentElement).getPropertyValue("--font-display")}`;
+      }
+      ctx.fillText(rank.abbr, 21 + spineW / 2, bodyTop + bodyH * 0.42);
+
+      // Divider inside spine
+      ctx.strokeStyle = rule;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(46, bodyTop + bodyH * 0.66);
+      ctx.lineTo(21 + spineW - 25, bodyTop + bodyH * 0.66);
+      ctx.stroke();
+
+      // Paygrade (E-7, W-3, O-6, etc.)
+      ctx.fillStyle = ink;
+      ctx.font = `700 32px ${getComputedStyle(document.documentElement).getPropertyValue("--font-mono")}`;
+      ctx.fillText(rank.grade, 21 + spineW / 2, bodyTop + bodyH * 0.81);
+
+      // Right Content Area
+      const rightX = 21 + spineW + 32;
+      const rightW = W - 21 - rightX - 24;
+
+      // Full Name
+      ctx.fillStyle = ink;
+      ctx.textAlign = "left";
+      let nameSize = 66;
+      const nameText = state.fullName.trim() || "FULL NAME";
+      ctx.font = `800 ${nameSize}px ${getComputedStyle(document.documentElement).getPropertyValue("--font-display")}`;
+      while (ctx.measureText(nameText).width > rightW && nameSize > 32) {
+        nameSize -= 3;
+        ctx.font = `800 ${nameSize}px ${getComputedStyle(document.documentElement).getPropertyValue("--font-display")}`;
+      }
+      ctx.fillText(nameText, rightX, bodyTop + 56);
+
+      // Call Sign / Nickname
+      const callSignText = state.callSign.trim() ? `"${state.callSign.trim().toUpperCase()}"` : "";
+      ctx.fillStyle = state.colorMode === "two-color" ? accent : muted;
+      ctx.font = `700 28px ${getComputedStyle(document.documentElement).getPropertyValue("--font-mono")}`;
+      ctx.fillText(callSignText, rightX, bodyTop + 114);
+
+      // Ledger rule
+      const ledgerY = bodyTop + 150;
+      ctx.strokeStyle = rule;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rightX, ledgerY);
+      ctx.lineTo(rightX + rightW, ledgerY);
+      ctx.stroke();
+
+      // Specialty / MOS / Rate
+      ctx.fillStyle = muted;
+      ctx.font = `700 18px ${getComputedStyle(document.documentElement).getPropertyValue("--font-mono")}`;
+      ctx.fillText("SPECIALTY / MOS / RATE / JOB", rightX, ledgerY + 26);
+
+      ctx.fillStyle = ink;
+      ctx.font = `700 28px ${getComputedStyle(document.documentElement).getPropertyValue("--font-sans")}`;
+      ctx.fillText(state.specialty.trim() || "—", rightX, ledgerY + 62);
+
+      // Second row: Years Active & VSO
+      const row2Y = ledgerY + 102;
+      ctx.strokeStyle = "#BDBDBD";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(rightX, row2Y);
+      ctx.lineTo(rightX + rightW, row2Y);
+      ctx.stroke();
+
+      const colSplit = rightX + rightW * 0.52;
+      ctx.fillStyle = muted;
+      ctx.font = `700 18px ${getComputedStyle(document.documentElement).getPropertyValue("--font-mono")}`;
+      ctx.fillText("YEARS ACTIVE", rightX, row2Y + 26);
+      ctx.fillText("VSO AFFILIATION", colSplit, row2Y + 26);
+
+      ctx.fillStyle = ink;
+      ctx.font = `700 26px ${getComputedStyle(document.documentElement).getPropertyValue("--font-mono")}`;
+      ctx.fillText(state.years.trim() || "—", rightX, row2Y + 60);
+      ctx.fillText(state.vso || "None", colSplit, row2Y + 60);
+
+      // Footer strip: Campaigns / Deployments / Notes
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(21, bodyBottom);
+      ctx.lineTo(W - 21, bodyBottom);
+      ctx.stroke();
+
+      ctx.fillStyle = ink;
+      ctx.textAlign = "left";
+      ctx.font = `600 23px ${getComputedStyle(document.documentElement).getPropertyValue("--font-mono")}`;
+      const notesDisplay = state.notes.trim() || "CAMPAIGNS / DEPLOYMENTS / NOTES";
+      ctx.fillText(notesDisplay, 42, bodyBottom + footerH / 2);
+
+      document.getElementById("readout-palette").textContent =
+        state.colorMode === "two-color"
+          ? `Palette: Two-Color (Paper White + ${branchAccent})`
+          : "Palette: Mono (Paper White + Ink Black)";
+      document.getElementById("readout-grade").textContent =
+        `Paygrade: ${rank.grade} · Rank: ${rank.abbr}`;
+    }
+
+    function syncStateFromInputs() {
+      state.branch = branchSelect.value;
+      state.group = groupSelect.value;
+      state.rankIndex = Number(rankSelect.value) || 0;
+      state.customAbbr = customAbbrInput.value;
+      state.fullName = fullNameInput.value;
+      state.callSign = callSignInput.value;
+      state.specialty = specialtyInput.value;
+      state.years = yearsInput.value;
+      state.vso = vsoSelect.value;
+      state.status = statusSelect.value;
+      state.notes = notesInput.value;
+      drawNameTag();
+    }
+
+    function renderMatrix() {
+      const selectedBranch = document.getElementById("matrixBranchFilter").value;
+      const selectedGroup = document.getElementById("matrixGroupFilter").value;
+      const container = document.getElementById("matrixContainer");
+      const branches = selectedBranch === "ALL" ? Object.keys(SERVICE_CATALOG) : [selectedBranch];
+
+      let html = "";
+      branches.forEach(branch => {
+        const groups = SERVICE_CATALOG[branch].groups;
+        Object.keys(groups).forEach(groupName => {
+          if (selectedGroup !== "ALL" && selectedGroup !== groupName) return;
+          const ranks = groups[groupName];
+          html += `
+            <div class="group-block">
+              <div class="group-heading">${branch} — ${groupName}</div>
+              <div class="rank-cards">
+                ${ranks.map((r, idx) => `
+                  <button type="button" class="rank-cell" data-branch="${branch}" data-group="${groupName}" data-idx="${idx}">
+                    <div class="rank-cell-top">
+                      <span class="rank-cell-abbr">${r.abbr}</span>
+                      <span class="rank-cell-grade">${r.grade}</span>
+                    </div>
+                    <div class="rank-cell-title">${r.title}</div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      container.innerHTML = html || "<p>No ranks match the selected filter.</p>";
+
+      container.querySelectorAll(".rank-cell").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const b = btn.dataset.branch;
+          const g = btn.dataset.group;
+          const idx = Number(btn.dataset.idx);
+          branchSelect.value = b;
+          populateGroups(b, g);
+          populateRanks(b, g, idx);
+          syncStateFromInputs();
+          switchView("nametag");
+        });
+      });
+    }
+
+    function switchView(viewName) {
+      const isMatrix = viewName === "matrix";
+      document.getElementById("view-nametag").classList.toggle("active", !isMatrix);
+      document.getElementById("view-matrix").classList.toggle("active", isMatrix);
+      document.getElementById("tab-nametag").classList.toggle("active", !isMatrix);
+      document.getElementById("tab-matrix").classList.toggle("active", isMatrix);
+      window.location.hash = isMatrix ? "#matrix" : "#nametag";
+    }
+
+    // Event Listeners
+    branchSelect.addEventListener("change", () => {
+      populateGroups(branchSelect.value);
+      syncStateFromInputs();
+    });
+
+    groupSelect.addEventListener("change", () => {
+      populateRanks(branchSelect.value, groupSelect.value, 0);
+      syncStateFromInputs();
+    });
+
+    [rankSelect, customAbbrInput, fullNameInput, callSignInput, specialtyInput, yearsInput, vsoSelect, statusSelect, notesInput]
+      .forEach(el => {
+        el.addEventListener("input", syncStateFromInputs);
+        el.addEventListener("change", syncStateFromInputs);
+      });
+
+    document.getElementById("tag-form").addEventListener("submit", e => {
+      e.preventDefault();
+      syncStateFromInputs();
+    });
+
+    document.getElementById("downloadPngBtn").addEventListener("click", () => {
+      drawNameTag();
+      const link = document.createElement("a");
+      const safeName = (state.fullName.trim() || "nametag").toLowerCase().replace(/[^a-z0-9-_]+/g, "-");
+      link.download = `${safeName}-nametag.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    document.getElementById("clearFormBtn").addEventListener("click", () => {
+      customAbbrInput.value = "";
+      fullNameInput.value = "";
+      callSignInput.value = "";
+      specialtyInput.value = "";
+      yearsInput.value = "";
+      vsoSelect.value = "";
+      statusSelect.value = "";
+      notesInput.value = "";
+      branchSelect.value = "US Navy";
+      populateGroups("US Navy", "Enlisted");
+      populateRanks("US Navy", "Enlisted", 6);
+      syncStateFromInputs();
+    });
+
+    document.getElementById("mode-mono").addEventListener("click", () => {
+      state.colorMode = "mono";
+      document.getElementById("mode-mono").classList.add("active");
+      document.getElementById("mode-two-color").classList.remove("active");
+      drawNameTag();
+    });
+
+    document.getElementById("mode-two-color").addEventListener("click", () => {
+      state.colorMode = "two-color";
+      document.getElementById("mode-two-color").classList.add("active");
+      document.getElementById("mode-mono").classList.remove("active");
+      drawNameTag();
+    });
+
+    ["auto", "light", "dark"].forEach(t => {
+      document.getElementById(`theme-${t}`).addEventListener("click", () => {
+        document.documentElement.setAttribute("data-theme", t);
+        ["auto", "light", "dark"].forEach(other => {
+          document.getElementById(`theme-${other}`).classList.toggle("active", other === t);
+        });
+      });
+    });
+
+    document.getElementById("tab-nametag").addEventListener("click", e => {
+      e.preventDefault();
+      switchView("nametag");
+    });
+
+    document.getElementById("tab-matrix").addEventListener("click", e => {
+      e.preventDefault();
+      switchView("matrix");
+    });
+
+    document.getElementById("jump-matrix-btn").addEventListener("click", () => switchView("matrix"));
+
+    document.getElementById("matrixBranchFilter").addEventListener("change", renderMatrix);
+    document.getElementById("matrixGroupFilter").addEventListener("change", renderMatrix);
+
+    window.addEventListener("hashchange", () => {
+      switchView(window.location.hash === "#matrix" ? "matrix" : "nametag");
+    });
+
+    // Boot
+    initBranches();
+    populateGroups(state.branch, state.group);
+    populateRanks(state.branch, state.group, state.rankIndex);
+    renderMatrix();
+    syncStateFromInputs();
+    if (window.location.hash === "#matrix") {
+      switchView("matrix");
+    }
+  </script>
 </body>
 </html>
