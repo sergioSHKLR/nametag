@@ -375,8 +375,8 @@
       if (map.H) state.hobbies = map.H.split(",").filter(Boolean);
       if (map.V) state.vsos = map.V.split(",").filter(Boolean);
       save();
-      // Jump straight to QR / print
-      document.getElementById("toQr").click();
+      // Jump to the label preview (Review), not the QR screen
+      document.getElementById("toReview").click();
     }
     let scanStream = null;
     async function startScan() {
