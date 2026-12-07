@@ -167,7 +167,7 @@
 </head>
 <body>
   <header>
-    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.21</span></h1>
+    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.23</span></h1>
     <p>MUNBYN RW403B · USB to ChromeOS · 4 × 3 in · free for veterans and non-profit leaders</p>
     <div class="progress" id="progress"></div>
   </header>
@@ -229,13 +229,13 @@
       <h2>Category</h2>
       <div class="grid" id="groupGrid"></div>
       <button class="skip" id="skipGroup">Skip category</button>
-      <div class="nav"><button class="action secondary" data-back>Back</button><button class="action" id="toGrade" disabled>Next</button></div>
+      <div class="nav"><button class="action secondary" data-back>Back</button></div>
     </section>
     <section class="step">
       <h2>Paygrade / rank</h2>
       <div class="grid" id="gradeGrid"></div>
       <button class="skip" id="skipGrade">Skip rank</button>
-      <div class="nav"><button class="action secondary" data-back>Back</button><button class="action" id="toAnother">Next</button></div>
+      <div class="nav"><button class="action secondary" data-back>Back</button></div>
     </section>
     <section class="step">
       <h2>Add another service?</h2>
@@ -378,11 +378,16 @@
     function updatePreview() {}
     function makeChoice(grid, item, onToggle) { const btn = document.createElement("button"); btn.className = "choice"; btn.innerHTML = `<span class="emo">${item.emo || ""}</span>${item.label || item}`; btn.addEventListener("click", () => onToggle(btn, item)); grid.appendChild(btn); return btn; }
     function commitService() { if (!state.current.branch) return; const entry = { branch: state.current.branch, group: state.current.group, grade: state.current.grade }; if (state.addingSecond) { if (state.services.length === 1) state.services.push(entry); else state.services[1] = entry; } else state.services = [entry]; state.addingSecond = false; save(); }
-    function buildGrades() { const grid = document.getElementById("gradeGrid"); grid.innerHTML = ""; (GRADES[state.current.group] || []).forEach(code => { const btn = document.createElement("button"); btn.className = "choice"; btn.textContent = code; btn.addEventListener("click", () => { const already = state.current.grade === code; [...grid.children].forEach(c => c.classList.remove("selected")); state.current.grade = already ? null : code; if (!already) btn.classList.add("selected"); updatePreview(); }); grid.appendChild(btn); }); }
+    function buildGrades() { const grid = document.getElementById("gradeGrid"); grid.innerHTML = ""; (GRADES[state.current.group] || []).forEach(code => { const btn = document.createElement("button"); btn.className = "choice"; btn.textContent = code; btn.addEventListener("click", () => { const already = state.current.grade === code; [...grid.children].forEach(c => c.classList.remove("selected")); if (already) { state.current.grade = null; } else { btn.classList.add("selected"); state.current.grade = code; commitService(); show(6); } }); grid.appendChild(btn); }); }
     const branchGrid = document.getElementById("branchGrid");
     BRANCHES.forEach(b => makeChoice(branchGrid, b, (btn) => { const already = state.current.branch === b.code; [...branchGrid.children].forEach(c => c.classList.remove("selected")); if (already) { state.current.branch = null; document.getElementById("toPayAsk").disabled = true; } else { btn.classList.add("selected"); state.current.branch = b.code; state.current.group = null; state.current.grade = null; document.getElementById("toPayAsk").disabled = false; } updatePreview(); }));
     const groupGrid = document.getElementById("groupGrid");
-    GROUPS.forEach(g => makeChoice(groupGrid, g, (btn) => { const already = state.current.group === g.code; [...groupGrid.children].forEach(c => c.classList.remove("selected")); if (already) { state.current.group = null; document.getElementById("toGrade").disabled = true; } else { btn.classList.add("selected"); state.current.group = g.code; state.current.grade = null; document.getElementById("toGrade").disabled = false; buildGrades(); } }));
+    GROUPS.forEach(g => makeChoice(groupGrid, g, (btn) => { 
+      const already = state.current.group === g.code; 
+      [...groupGrid.children].forEach(c => c.classList.remove("selected")); 
+      if (already) { state.current.group = null; } 
+      else { btn.classList.add("selected"); state.current.group = g.code; state.current.grade = null; buildGrades(); show(5); } 
+    }));
     const hobbyGrid = document.getElementById("hobbyGrid");
     HOBBIES.forEach(h => makeChoice(hobbyGrid, h, (btn) => { const i = state.hobbies.indexOf(h.code); if (i >= 0) { state.hobbies.splice(i, 1); btn.classList.remove("selected"); } else if (state.hobbies.length < 8) { state.hobbies.push(h.code); btn.classList.add("selected"); } document.getElementById("hobbyCap").textContent = state.hobbies.length + " / 8"; save(); }));
     const vsoGrid = document.getElementById("vsoGrid");
@@ -459,10 +464,8 @@
     document.getElementById("toPayAsk").onclick = () => show(3);
     document.getElementById("payYes").onclick = () => show(4);
     document.getElementById("paySkip").onclick = () => { state.current.group = null; state.current.grade = null; commitService(); show(6); };
-    document.getElementById("toGrade").onclick = () => { buildGrades(); show(5); };
     document.getElementById("skipGroup").onclick = () => { state.current.group = null; state.current.grade = null; commitService(); show(6); };
     document.getElementById("skipGrade").onclick = () => { state.current.grade = null; commitService(); show(6); };
-    document.getElementById("toAnother").onclick = () => { commitService(); show(6); };
     document.getElementById("addYes").onclick = () => { if (state.services.length >= 2) { show(7); return; } state.addingSecond = true; state.current = { branch: null, group: null, grade: null }; [...branchGrid.children].forEach(c => c.classList.remove("selected")); document.getElementById("toPayAsk").disabled = true; show(2); };
     document.getElementById("addNo").onclick = () => show(7);
     document.getElementById("toVso").onclick = () => show(8);
