@@ -125,8 +125,15 @@
     }
     .review-card .body { padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .review-card .footer-block { margin-top: auto; text-align: center; padding-bottom: 4px; }
-    .review-card .tag-qr { text-align: center; margin: 2px 0; min-height: 56px; }
-    .review-card .logo-mini { width: 20px; height: 20px; margin: 2px auto; }
+    .review-card .corner-logo {
+      position: absolute; bottom: 6px; left: 6px; width: 28px; height: 28px;
+    }
+    .review-card .corner-qr {
+      position: absolute; bottom: 6px; right: 6px; width: 56px; height: 56px;
+    }
+    .review-card .corner-qr canvas, .review-card .corner-qr img {
+      width: 56px; height: 56px; display: block;
+    }
     .review-card .tagline { font-size: .5rem; text-align: center; color: var(--muted); letter-spacing: .02em; font-family: var(--font-brand); }
     .review-card .tag-qr canvas { display: block; margin: 0 auto; }
     .review-card .hello { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-family: var(--font-brand); text-align: center; }
@@ -407,19 +414,16 @@
           <div class="chips">${state.hobbies.map(c => `<span class="chip">${labelFor(HOBBIES, c)}</span>`).join("")}</div>
           <div class="meta">${services || ""}</div>
           ${vsos ? `<div class="meta">${vsos}</div>` : ""}
-          <div class="footer-block">
-            <div class="tag-qr" id="tagQr"></div>
-            <div class="logo-mini">
-              <svg viewBox="163.202 44.126 633.596 609.299" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px">
-                <path stroke="#000" stroke-width="24" stroke-linejoin="round" d="m360.412 416.126-185.21-137.908h234.921l72.16-222.092 75.578 221.937 226.937.063L599.173 416"/>
-                <path stroke="#0b5394" stroke-width="24" stroke-linejoin="round" d="m354.94 445.79-65.748 195.635 168.376-122.672"/>
-                <path stroke="#c00" stroke-width="24" stroke-linejoin="round" d="m605.06 445.79 65.748 192.368-168.376-120.623"/>
-                <path fill="#38761d" d="M524.571 446.453q5.766 0 9.594 3.844 3.844 3.843 3.844 9.609 0 5.516-3.844 9.234-3.828 3.719-9.594 3.719h-81.61q-6.234 0-9.843-3.844-3.594-3.843-3.594-9.843t4.328-10.547l52.313-55.922q8.89-9.61 14.047-19.688 5.156-10.078 5.156-17.515 0-12-6.969-19.313-6.953-7.328-18.469-7.328-4.562 0-9.359 2.156t-9.25 6q-4.437 3.844-8.266 8.89-2.89 3.829-5.765 4.798-2.875.953-5.281.953-5.282 0-9.72-3.953-4.437-3.969-4.437-9.25 0-4.078 2.75-7.906 2.766-3.844 6.844-7.922 6-6 13.438-10.563 7.453-4.562 15.359-7.078 7.922-2.531 15.36-2.531 16.093 0 27.968 6.36 11.875 6.359 18.36 18t6.484 27.484q0 13.203-7.813 29.406-7.797 16.203-21 30.36l-32.39 34.562-2.641-2.172z"/>
-              </svg>
-            </div>
-            <div class="tagline">Veteran to Veteran · nametag.shklr.org</div>
-          </div>
-        </div>`; 
+        </div>
+        <div class="corner-logo">
+          <svg viewBox="163.202 44.126 633.596 609.299" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px">
+            <path stroke="#000" stroke-width="24" stroke-linejoin="round" d="m360.412 416.126-185.21-137.908h234.921l72.16-222.092 75.578 221.937 226.937.063L599.173 416"/>
+            <path stroke="#0b5394" stroke-width="24" stroke-linejoin="round" d="m354.94 445.79-65.748 195.635 168.376-122.672"/>
+            <path stroke="#c00" stroke-width="24" stroke-linejoin="round" d="m605.06 445.79 65.748 192.368-168.376-120.623"/>
+            <path fill="#38761d" d="M524.571 446.453q5.766 0 9.594 3.844 3.844 3.843 3.844 9.609 0 5.516-3.844 9.234-3.828 3.719-9.594 3.719h-81.61q-6.234 0-9.843-3.844-3.594-3.843-3.594-9.843t4.328-10.547l52.313-55.922q8.89-9.61 14.047-19.688 5.156-10.078 5.156-17.515 0-12-6.969-19.313-6.953-7.328-18.469-7.328-4.562 0-9.359 2.156t-9.25 6q-4.437 3.844-8.266 8.89-2.89 3.829-5.765 4.798-2.875.953-5.281.953-5.282 0-9.72-3.953-4.437-3.969-4.437-9.25 0-4.078 2.75-7.906 2.766-3.844 6.844-7.922 6-6 13.438-10.563 7.453-4.562 15.359-7.078 7.922-2.531 15.36-2.531 16.093 0 27.968 6.36 11.875 6.359 18.36 18t6.484 27.484q0 13.203-7.813 29.406-7.797 16.203-21 30.36l-32.39 34.562-2.641-2.172z"/>
+          </svg>
+        </div>
+        <div class="corner-qr" id="tagQr"></div>`; 
       try {
         const canvas = document.createElement("canvas");
         canvas.style.display = "block";
