@@ -167,7 +167,7 @@
 </head>
 <body>
   <header>
-    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.12</span></h1>
+    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.13</span></h1>
     <p>MUNBYN RW403B · USB to ChromeOS · 4 × 3 in · free for veterans and non-profit leaders</p>
     <div class="progress" id="progress"></div>
   </header>
@@ -332,17 +332,20 @@
     function save() { localStorage.setItem("v2v-selection", JSON.stringify({ firstName: state.firstName, lastName: state.lastName, callSign: state.callSign, title: state.title, services: state.services, hobbies: state.hobbies, vsos: state.vsos })); updateFooter(); }
     function load() { try { const p = JSON.parse(localStorage.getItem("v2v-selection") || "null"); if (!p) return; Object.assign(state, { firstName: p.firstName || "", lastName: p.lastName || "", callSign: p.callSign || "", title: p.title || "", services: p.services || [], hobbies: p.hobbies || [], vsos: p.vsos || [] }); document.getElementById("firstName").value = state.firstName; document.getElementById("lastName").value = state.lastName; document.getElementById("callSign").value = state.callSign; document.getElementById("title").value = state.title; } catch (e) {} }
     function encode() { 
-      const first = (state.firstName || "MEMBER").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
-      const last = (state.lastName || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
-      const call = (state.callSign || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      const first = (state.firstName || "MEMBER").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      const last = (state.lastName || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      const call = (state.callSign || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
       const name = last ? first + "." + last : first;
-      const services = state.services.map(s => s.grade ? s.branch + "." + s.grade : s.branch).join("+"); 
+      const services = state.services.map(s => {
+        const g = s.grade ? s.grade.replace(/[^0-9]/g, "") : "";
+        return g ? s.branch + g : s.branch;
+      }).join("+"); 
       const parts = ["N:" + name]; 
       if (call) parts.push("C:" + call);
-      if (state.title) parts.push("T:" + state.title.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8)); 
+      if (state.title) parts.push("T:" + state.title.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)); 
       if (services) parts.push("S:" + services); 
-      if (state.hobbies.length) parts.push("H:" + state.hobbies.join(",")); 
-      if (state.vsos.length) parts.push("V:" + state.vsos.join(",")); 
+      if (state.hobbies.length) parts.push("H:" + state.hobbies.map(h => h.replace("H","")).join(",")); 
+      if (state.vsos.length) parts.push("V:" + state.vsos.map(v => v.replace("V","")).join(",")); 
       return parts.join("|"); 
     }
     function updateFooter() {
@@ -385,9 +388,19 @@
       }
       if (map.C) { state.callSign = map.C; document.getElementById("callSign").value = state.callSign; }
       if (map.T) { state.title = map.T; document.getElementById("title").value = state.title; }
-      if (map.S) state.services = map.S.split("+").map(s => { const [branch, grade] = s.split("."); return { branch, group: grade ? grade.charAt(0) : null, grade: grade || null }; });
-      if (map.H) state.hobbies = map.H.split(",").filter(Boolean);
-      if (map.V) state.vsos = map.V.split(",").filter(Boolean);
+      if (map.H) state.hobbies = map.H.split(",").filter(Boolean).map(n => "H" + n);
+      if (map.V) state.vsos = map.V.split(",").filter(Boolean).map(n => "V" + n);
+      if (map.S) state.services = map.S.split("+").map(s => {
+        const m = s.match(/^([A-Z]+)(\d+)?$/);
+        if (!m) return { branch: s, group: null, grade: null };
+        const branch = m[1];
+        const num = m[2];
+        if (!num) return { branch, group: null, grade: null };
+        const n = parseInt(num, 10);
+        let group = "E", grade = "E" + n;
+        if (n >= 10) { group = "O"; grade = "O" + n; }
+        return { branch, group, grade };
+      });
       save();
       // Jump to the label preview (Review), not the QR screen
       document.getElementById("toReview").click();
