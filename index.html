@@ -167,7 +167,7 @@
 </head>
 <body>
   <header>
-    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.18</span></h1>
+    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.19</span></h1>
     <p>MUNBYN RW403B · USB to ChromeOS · 4 × 3 in · free for veterans and non-profit leaders</p>
     <div class="progress" id="progress"></div>
   </header>
@@ -345,6 +345,7 @@
     ];
     const titleSelect = document.getElementById("title");
     VFW_TITLES.forEach(t => { const o = document.createElement("option"); o.value = t.code; o.textContent = t.label; titleSelect.appendChild(o); });
+    const state = { firstName: "", lastName: "", callSign: "", title: "", services: [], current: { branch: null, group: null, grade: null }, addingSecond: false, hobbies: [], vsos: [] };
     const steps = [...document.querySelectorAll(".step")];
     const progress = document.getElementById("progress");
     steps.forEach(() => progress.appendChild(document.createElement("span")));
