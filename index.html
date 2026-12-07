@@ -90,9 +90,359 @@
     .sergio { font-weight: 600; margin: 6px 0 2px; font-size: 0.82rem; }
     .fine { font-size: .72rem; color: var(--muted); margin: 4px 0; }
     .form-link { display: inline-block; margin-top: 6px; padding: 8px 14px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; border-radius: 6px; font-size: 0.8rem; }
+    .pane-label { font-family: var(--font-brand); font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; text-align: center; }
+    .tag-preview {
+      background: #fff; border: 2px solid var(--ink); border-radius: 2px;
+      width: 100%; max-width: 300px; min-height: 240px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .tag-preview .hello { font-size: 7pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-family: var(--font-brand); text-align: center; }
+    .tag-preview .name { font-size: 18pt; font-weight: 800; line-height: 1.05; margin: 0; text-align: center; word-break: break-word; }
+    .tag-preview .call { font-size: 10pt; text-align: center; }
+    .tag-preview .chips { display: flex; flex-wrap: wrap; gap: 1.5mm; justify-content: center; }
+    .tag-preview .chip, .review-card .chip { background: #fff; color: #000; border: 1.5px solid #000; font-size: .75rem; padding: 4px 8px; border-radius: 4px; text-align: center; }
+    .tag-preview .meta { margin-top: auto; font-size: 8pt; font-family: var(--font-brand); text-align: center; }
+    .review-card {
+      background: #fff; border: 2px solid var(--ink); border-radius: 4px;
+      padding: 0; display: flex; flex-direction: column; gap: 0;
+      width: 100%; max-width: 320px; aspect-ratio: 4 / 3; margin: 0 auto;
+      overflow: hidden;
+    }
+    .review-card .hello-band {
+      background: #111; color: #fff; text-align: center;
+      font-family: var(--font-brand); font-size: .7rem; letter-spacing: .14em;
+      text-transform: uppercase; padding: 8px 12px; font-weight: 700;
+    }
+    .review-card .body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+    .review-card .tagline { font-size: .55rem; text-align: center; color: var(--muted); letter-spacing: .03em; font-family: var(--font-brand); margin-top: 4px; }
+    .review-card .logo-mini { width: 28px; height: 28px; margin: 6px auto 2px; }
+    .review-card .title { font-size: .9rem; font-weight: 700; text-align: center; letter-spacing: .02em; }
+    .review-card {
+      background: #fff; border: 2px solid var(--ink); border-radius: 4px;
+      padding: 0; display: flex; flex-direction: column; gap: 0;
+      width: 100%; max-width: 320px; aspect-ratio: 4 / 3; margin: 0 auto;
+      overflow: hidden; position: relative;
+    }
+    .review-card .body { padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .review-card .footer-block { margin-top: auto; text-align: center; padding-bottom: 4px; }
+    .review-card .tag-qr { text-align: center; margin: 2px 0; min-height: 56px; }
+    .review-card .logo-mini { width: 20px; height: 20px; margin: 2px auto; }
+    .review-card .tagline { font-size: .5rem; text-align: center; color: var(--muted); letter-spacing: .02em; font-family: var(--font-brand); }
+    .review-card .tag-qr canvas { display: block; margin: 0 auto; }
+    .review-card .hello { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-family: var(--font-brand); text-align: center; }
+    .review-card .name { font-size: 1.8rem; font-weight: 800; text-align: center; margin: 4px 0; }
+    .review-card .call { font-size: .85rem; text-align: center; }
+    .review-card .chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+    .review-card .chip { background: #fff; color: #000; border: 1.5px solid #000; font-size: .75rem; padding: 4px 8px; border-radius: 4px; }
+    .review-card .meta { font-size: .78rem; font-family: var(--font-brand); text-align: center; color: var(--muted); margin-top: auto; }
+    #qrBox { 
+      margin: 16px auto; 
+      padding: 16px; 
+      background: #fff; 
+      border: 2px solid var(--ink); 
+      border-radius: 8px; 
+      display: grid; 
+      place-items: center; 
+      min-height: 240px; 
+      width: 240px; 
+    }
+    #qrBox canvas, #qrBox img { display: block; max-width: 100%; }
+    .code-box { font-family: var(--font-brand); font-size: .68rem; padding: 8px; border: 1px dashed #ccc; word-break: break-all; background: #fafafa; margin: 8px auto; max-width: 320px; text-align: center; line-height: 1.3; }
+    @media print {
+      body { display: block; max-width: none; background: #fff; margin: 0; }
+      header, #footer, .nav, .progress { display: none !important; }
+      .step { display: none !important; border: none; padding: 0; }
+      .step:has(#reviewCard) { display: block !important; }
+      main { padding: 0; }
+      .review-card { width: 4in; height: 3in; max-width: none; aspect-ratio: auto; border: none; margin: 0 auto; page-break-after: always; }
+    }
   </style>
 </head>
 <body>
-  <!-- truncated for tool limit - full file is in workspace -->
+  <header>
+    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.9</span></h1>
+    <p>MUNBYN RW403B · USB to ChromeOS · 4 × 3 in · free for veterans and non-profit leaders</p>
+    <div class="progress" id="progress"></div>
+  </header>
+  <main>
+    <section class="step active">
+      <div class="welcome">
+        <div class="logo-wrap">
+          <svg class="logo" viewBox="163.202 44.126 633.596 609.299" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="V2V logo">
+            <path d="m360.412 416.126-185.21-137.908h234.921l72.16-222.092 75.578 221.937 226.937.063L599.173 416"/>
+            <path stroke="#000" stroke-width="24" stroke-linejoin="round" d="m360.412 416.126-185.21-137.908h234.921l72.16-222.092 75.578 221.937 226.937.063L599.173 416"/>
+            <path stroke="#0b5394" stroke-width="24" stroke-linejoin="round" d="m354.94 445.79-65.748 195.635 168.376-122.672"/>
+            <path stroke="#c00" stroke-width="24" stroke-linejoin="round" d="m605.06 445.79 65.748 192.368-168.376-120.623"/>
+            <path fill="#38761d" d="M524.571 446.453q5.766 0 9.594 3.844 3.844 3.843 3.844 9.609 0 5.516-3.844 9.234-3.828 3.719-9.594 3.719h-81.61q-6.234 0-9.843-3.844-3.594-3.843-3.594-9.843t4.328-10.547l52.313-55.922q8.89-9.61 14.047-19.688 5.156-10.078 5.156-17.515 0-12-6.969-19.313-6.953-7.328-18.469-7.328-4.562 0-9.359 2.156t-9.25 6q-4.437 3.844-8.266 8.89-2.89 3.829-5.765 4.798-2.875.953-5.281.953-5.282 0-9.72-3.953-4.437-3.969-4.437-9.25 0-4.078 2.75-7.906 2.766-3.844 6.844-7.922 6-6 13.438-10.563 7.453-4.562 15.359-7.078 7.922-2.531 15.36-2.531 16.093 0 27.968 6.36 11.875 6.359 18.36 18t6.484 27.484q0 13.203-7.813 29.406-7.797 16.203-21 30.36l-32.39 34.562-2.641-2.172z"/>
+          </svg>
+        </div>
+        <div class="tag-badge">Free · Veteran to Veteran</div>
+        <h2>V2V Name Tag</h2>
+        <p class="hint">A free tool for veterans and first responders to make a simple name tag that helps people connect.</p>
+        <ul>
+          <li>Pick your name, service, hobbies, and VSO affiliations.</li>
+          <li>Get a small QR code to show at the entrance desk.</li>
+          <li>The desk prints your tag on a MUNBYN RW403B. Choices stay on this device.</li>
+        </ul>
+        <p class="sergio">One of the many services Sergio makes available for free to other veterans and non-profit leaders.</p>
+        <p class="fine">Free for personal or non-profit use only. Not for commercial resale.</p>
+        <a class="form-link" href="https://docs.google.com/forms/d/e/1FAIpQLSf_placeholder/viewform" target="_blank" rel="noopener">Contact form</a>
+      </div>
+      <div class="nav"><button class="action" id="startFlow">Start</button></div>
+      <div class="nav"><button class="action secondary" id="scanDesk">Scan at desk</button></div>
+      <button class="skip" id="clearStorage" style="margin-top:8px">Clear saved data</button>
+    </section>
+    <section class="step">
+      <h2>Your name</h2>
+      <p class="hint">First name is required. Last name is optional.</p>
+      <label class="big" for="firstName">First name</label>
+      <input id="firstName" type="text" placeholder="e.g. Sergio" />
+      <label class="big" for="lastName">Last name (optional)</label>
+      <input id="lastName" type="text" placeholder="e.g. Schickler" />
+      <label class="big" for="callSign">Nickname, callsign, etc. (optional)</label>
+      <input id="callSign" type="text" placeholder="e.g. SPARKS, KN4SCH" />
+      <label class="big" for="title">Title (optional)</label>
+      <input id="title" type="text" placeholder="e.g. Commander, Sheriff" />
+      <div class="nav"><button class="action" id="toBranch">Next</button></div>
+    </section>
+    <section class="step">
+      <h2>Branch or service</h2>
+      <p class="hint">Tap to select. Tap again to clear.</p>
+      <div class="grid" id="branchGrid"></div>
+      <div class="nav"><button class="action secondary" data-back>Back</button><button class="action" id="toPayAsk" disabled>Next</button></div>
+    </section>
+    <section class="step">
+      <h2>Enter paygrade?</h2>
+      <p class="hint">Optional. Skip is fine for later careers.</p>
+      <div class="grid" style="grid-template-columns: repeat(2, 160px); justify-content: center; gap: 12px;">
+        <button class="choice" id="payYes"><span class="emo">🎖️</span>Yes</button>
+        <button class="choice" id="paySkip"><span class="emo">⏭️</span>Skip</button>
+      </div>
+      <div class="nav"><button class="action secondary" data-back>Back</button></div>
+    </section>
+    <section class="step">
+      <h2>Category</h2>
+      <div class="grid" id="groupGrid"></div>
+      <button class="skip" id="skipGroup">Skip category</button>
+      <div class="nav"><button class="action secondary" data-back>Back</button><button class="action" id="toGrade" disabled>Next</button></div>
+    </section>
+    <section class="step">
+      <h2>Paygrade / rank</h2>
+      <div class="grid" id="gradeGrid"></div>
+      <button class="skip" id="skipGrade">Skip rank</button>
+      <div class="nav"><button class="action secondary" data-back>Back</button><button class="action" id="toAnother">Next</button></div>
+    </section>
+    <section class="step">
+      <h2>Add another service?</h2>
+      <p class="hint">Limit of two.</p>
+      <div class="grid" style="grid-template-columns: repeat(2, 160px); justify-content: center; gap: 12px;">
+        <button class="choice" id="addYes"><span class="emo">➕</span>Yes</button>
+        <button class="choice" id="addNo"><span class="emo">➡️</span>No</button>
+      </div>
+      <div class="nav"><button class="action secondary" data-back>Back</button></div>
+    </section>
+    <section class="step">
+      <h2>Hobbies</h2>
+      <p class="hint">Up to 8. These lead the tag.</p>
+      <div class="grid" id="hobbyGrid"></div>
+      <p class="fine" id="hobbyCap">0 / 8</p>
+      <div class="nav"><button class="action secondary" data-back>Back</button><button class="action" id="toVso">Next</button></div>
+    </section>
+    <section class="step">
+      <h2>VSO affiliations</h2>
+      <p class="hint">Up to 5.</p>
+      <div class="grid" id="vsoGrid"></div>
+      <p class="fine" id="vsoCap">0 / 5</p>
+      <div class="nav"><button class="action secondary" data-back>Back</button><button class="action" id="toReview">Review</button></div>
+    </section>
+    <section class="step">
+      <h2>Review</h2>
+      <div class="review-card" id="reviewCard"></div>
+      <div class="nav"><button class="action secondary" data-back>Back</button><button class="action" id="toQr">Generate QR</button></div>
+    </section>
+    <section class="step" id="scanStep">
+      <h2>Scan at desk</h2>
+      <p class="hint">Point the camera at a tag QR, or paste the code.</p>
+      <video id="scanVideo" autoplay playsinline muted style="width:100%;max-width:320px;border:2px solid var(--ink);border-radius:8px;background:#000;display:block;margin:8px auto;"></video>
+      <input id="pasteCode" type="text" placeholder="Or paste code here" style="margin-top:8px" />
+      <div class="nav"><button class="action" id="decodePaste">Decode paste</button></div>
+      <div class="nav"><button class="action secondary" id="scanBack">Back</button></div>
+    </section>
+    <section class="step" style="text-align:center;">
+      <h2>Your code</h2>
+      <div id="qrBox"></div>
+      <div class="code-box" id="payloadBox"></div>
+      <div class="nav"><button class="action secondary" id="qrBack">Back</button><button class="action secondary" id="shareBtn">Share</button><button class="action" id="printBtn">Print tag</button></div>
+      <div class="nav"><button class="action secondary" id="restartBtn">Start over</button></div>
+    </section>
+  </main>
+  <footer id="footer"><span class="pill">No selections yet</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script>
+    const BRANCHES = [
+      { code: "A", label: "Army", emo: "🪖", color: "#4b5320" },
+      { code: "MC", label: "Marines", emo: "🦅", color: "#c8102e" },
+      { code: "N", label: "Navy", emo: "⚓", color: "#001f5b" },
+      { code: "AF", label: "Air Force", emo: "✈️", color: "#00308f" },
+      { code: "SF", label: "Space Force", emo: "🚀", color: "#1a1a1a" },
+      { code: "CG", label: "Coast Guard", emo: "🛟", color: "#0055a4" },
+      { code: "CIV", label: "Civil Service", emo: "🏛️", color: "#5c6770" },
+      { code: "L", label: "Police / LEO", emo: "🚓", color: "#1e3a8a" },
+      { code: "F", label: "Fire / EMS", emo: "🚒", color: "#b91c1c" },
+      { code: "CERT", label: "CERT", emo: "🦺", color: "#228B22" }
+    ];
+    const GROUPS = [
+      { code: "E", label: "Enlisted", emo: "🎖️" },
+      { code: "W", label: "Warrant", emo: "⭐" },
+      { code: "O", label: "Officer", emo: "🌟" },
+      { code: "C", label: "Civilian", emo: "👔" }
+    ];
+    const GRADES = { E: ["E1","E2","E3","E4","E5","E6","E7","E8","E9"], W: ["W1","W2","W3","W4","W5"], O: ["O1","O2","O3","O4","O5","O6","O7","O8","O9","O10"], C: ["LINE","SUPV","CMD","EXEC"] };
+    const HOBBIES = [
+      { code: "H1", label: "Fishing", emo: "🎣" }, { code: "H2", label: "Hunting", emo: "🦌" },
+      { code: "H3", label: "Hiking", emo: "🥾" }, { code: "H4", label: "Motorcycles", emo: "🏍️" },
+      { code: "H5", label: "Cars", emo: "🛻" }, { code: "H6", label: "Golf", emo: "⛳" },
+      { code: "H7", label: "Running", emo: "🏃" }, { code: "H8", label: "Woodworking", emo: "🪵" },
+      { code: "H9", label: "Cooking", emo: "🍳" }, { code: "H10", label: "Music", emo: "🎵" },
+      { code: "H11", label: "Reading", emo: "📚" }, { code: "H12", label: "Volunteering", emo: "🤝" },
+      { code: "H13", label: "Firearms", emo: "🎯" }, { code: "H14", label: "Technology", emo: "💻" },
+      { code: "H15", label: "Crafts", emo: "🧵" }, { code: "H16", label: "Photography", emo: "📷" },
+      { code: "H17", label: "Gardening", emo: "🌱" }, { code: "H18", label: "Boating", emo: "⛵" }
+    ];
+    const VSOS = [
+      { code: "V1", label: "VFW", emo: "🇺🇸" }, { code: "V2", label: "American Legion", emo: "🏅" },
+      { code: "V3", label: "DAV", emo: "🎗️" }, { code: "V4", label: "AMVETS", emo: "⭐" },
+      { code: "V5", label: "MCL", emo: "🦅" }, { code: "V6", label: "VVA", emo: "🌿" },
+      { code: "V7", label: "Other", emo: "🏷️" }
+    ];
+    const state = { firstName: "", lastName: "", callSign: "", title: "", services: [], current: { branch: null, group: null, grade: null }, addingSecond: false, hobbies: [], vsos: [] };
+    const steps = [...document.querySelectorAll(".step")];
+    const progress = document.getElementById("progress");
+    steps.forEach(() => progress.appendChild(document.createElement("span")));
+    function show(i) { steps.forEach((el, idx) => el.classList.toggle("active", idx === i)); [...progress.children].forEach((el, idx) => el.classList.toggle("on", idx <= i)); updateFooter(); }
+    function labelFor(list, code) { return (list.find(x => x.code === code) || {}).label || code; }
+    function displayName() { return [state.firstName, state.lastName].filter(Boolean).join(" "); }
+    function save() { localStorage.setItem("v2v-selection", JSON.stringify({ firstName: state.firstName, lastName: state.lastName, callSign: state.callSign, title: state.title, services: state.services, hobbies: state.hobbies, vsos: state.vsos })); updateFooter(); }
+    function load() { try { const p = JSON.parse(localStorage.getItem("v2v-selection") || "null"); if (!p) return; Object.assign(state, { firstName: p.firstName || "", lastName: p.lastName || "", callSign: p.callSign || "", title: p.title || "", services: p.services || [], hobbies: p.hobbies || [], vsos: p.vsos || [] }); document.getElementById("firstName").value = state.firstName; document.getElementById("lastName").value = state.lastName; document.getElementById("callSign").value = state.callSign; document.getElementById("title").value = state.title; } catch (e) {} }
+    function encode() { const name = (displayName() || "MEMBER").toUpperCase().replace(/[^A-Z0-9 ]/g, "").trim().slice(0, 16).replace(/ /g, ""); const services = state.services.map(s => s.grade ? s.branch + "." + s.grade : s.branch).join("+"); const parts = ["N:" + (name || "MEMBER")]; if (state.title) parts.push("T:" + state.title.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8)); if (services) parts.push("S:" + services); if (state.hobbies.length) parts.push("H:" + state.hobbies.join(",")); if (state.vsos.length) parts.push("V:" + state.vsos.join(",")); return parts.join("|"); }
+    function updateFooter() {
+      const bits = [];
+      if (displayName()) bits.push(`<span class="pill">${displayName()}</span>`);
+      state.services.forEach(s => bits.push(`<span class="pill dim">${s.grade ? labelFor(BRANCHES, s.branch) + " " + s.grade : labelFor(BRANCHES, s.branch)}</span>`));
+      state.hobbies.forEach(c => bits.push(`<span class="pill">${labelFor(HOBBIES, c)}</span>`));
+      state.vsos.forEach(c => bits.push(`<span class="pill dim">${labelFor(VSOS, c)}</span>`));
+      document.getElementById("footer").innerHTML = bits.length ? bits.join("") : `<span class="pill dim">No selections yet</span>`;
+    }
+    function updatePreview() {}
+    function makeChoice(grid, item, onToggle) { const btn = document.createElement("button"); btn.className = "choice"; btn.innerHTML = `<span class="emo">${item.emo || ""}</span>${item.label || item}`; btn.addEventListener("click", () => onToggle(btn, item)); grid.appendChild(btn); return btn; }
+    function commitService() { if (!state.current.branch) return; const entry = { branch: state.current.branch, group: state.current.group, grade: state.current.grade }; if (state.addingSecond) { if (state.services.length === 1) state.services.push(entry); else state.services[1] = entry; } else state.services = [entry]; state.addingSecond = false; save(); }
+    function buildGrades() { const grid = document.getElementById("gradeGrid"); grid.innerHTML = ""; (GRADES[state.current.group] || []).forEach(code => { const btn = document.createElement("button"); btn.className = "choice"; btn.textContent = code; btn.addEventListener("click", () => { const already = state.current.grade === code; [...grid.children].forEach(c => c.classList.remove("selected")); state.current.grade = already ? null : code; if (!already) btn.classList.add("selected"); updatePreview(); }); grid.appendChild(btn); }); }
+    const branchGrid = document.getElementById("branchGrid");
+    BRANCHES.forEach(b => makeChoice(branchGrid, b, (btn) => { const already = state.current.branch === b.code; [...branchGrid.children].forEach(c => c.classList.remove("selected")); if (already) { state.current.branch = null; document.getElementById("toPayAsk").disabled = true; } else { btn.classList.add("selected"); state.current.branch = b.code; state.current.group = null; state.current.grade = null; document.getElementById("toPayAsk").disabled = false; } updatePreview(); }));
+    const groupGrid = document.getElementById("groupGrid");
+    GROUPS.forEach(g => makeChoice(groupGrid, g, (btn) => { const already = state.current.group === g.code; [...groupGrid.children].forEach(c => c.classList.remove("selected")); if (already) { state.current.group = null; document.getElementById("toGrade").disabled = true; } else { btn.classList.add("selected"); state.current.group = g.code; state.current.grade = null; document.getElementById("toGrade").disabled = false; buildGrades(); } }));
+    const hobbyGrid = document.getElementById("hobbyGrid");
+    HOBBIES.forEach(h => makeChoice(hobbyGrid, h, (btn) => { const i = state.hobbies.indexOf(h.code); if (i >= 0) { state.hobbies.splice(i, 1); btn.classList.remove("selected"); } else if (state.hobbies.length < 8) { state.hobbies.push(h.code); btn.classList.add("selected"); } document.getElementById("hobbyCap").textContent = state.hobbies.length + " / 8"; save(); }));
+    const vsoGrid = document.getElementById("vsoGrid");
+    VSOS.forEach(v => makeChoice(vsoGrid, v, (btn) => { const i = state.vsos.indexOf(v.code); if (i >= 0) { state.vsos.splice(i, 1); btn.classList.remove("selected"); } else if (state.vsos.length < 5) { state.vsos.push(v.code); btn.classList.add("selected"); } document.getElementById("vsoCap").textContent = state.vsos.length + " / 5"; save(); }));
+    ["firstName","lastName","callSign","title"].forEach(id => { document.getElementById(id).addEventListener("input", () => { state[id] = document.getElementById(id).value.trim(); updatePreview(); updateFooter(); }); });
+    function decode(payload) {
+      const parts = payload.split("|");
+      const map = {};
+      parts.forEach(p => { const i = p.indexOf(":"); if (i > 0) map[p.slice(0, i)] = p.slice(i + 1); });
+      if (map.N) { const n = map.N; state.firstName = n.charAt(0) + n.slice(1).toLowerCase(); state.lastName = ""; document.getElementById("firstName").value = state.firstName; document.getElementById("lastName").value = ""; }
+      if (map.T) { state.title = map.T; document.getElementById("title").value = state.title; }
+      if (map.S) state.services = map.S.split("+").map(s => { const [branch, grade] = s.split("."); return { branch, group: grade ? grade.charAt(0) : null, grade: grade || null }; });
+      if (map.H) state.hobbies = map.H.split(",").filter(Boolean);
+      if (map.V) state.vsos = map.V.split(",").filter(Boolean);
+      save();
+      show(1);
+    }
+    let scanStream = null;
+    async function startScan() {
+      const video = document.getElementById("scanVideo");
+      if (!("BarcodeDetector" in window)) { video.style.display = "none"; return; }
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = scanStream;
+        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        const tick = async () => {
+          if (!video.srcObject) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length) { stopScan(); decode(codes[0].rawValue); return; }
+          } catch (e) {}
+          requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (e) { video.style.display = "none"; }
+    }
+    function stopScan() { if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } document.getElementById("scanVideo").srcObject = null; }
+    document.getElementById("startFlow").onclick = () => show(1);
+    document.getElementById("scanDesk").onclick = () => { show(steps.length - 2); startScan(); };
+    document.getElementById("scanBack").onclick = () => { stopScan(); show(0); };
+    document.getElementById("decodePaste").onclick = () => { const v = document.getElementById("pasteCode").value.trim(); if (v) { stopScan(); decode(v); } };
+    document.getElementById("toBranch").onclick = () => { state.firstName = document.getElementById("firstName").value.trim(); state.lastName = document.getElementById("lastName").value.trim(); state.callSign = document.getElementById("callSign").value.trim(); state.title = document.getElementById("title").value.trim(); if (!state.firstName) { document.getElementById("firstName").focus(); return; } save(); show(2); };
+    document.getElementById("toPayAsk").onclick = () => show(3);
+    document.getElementById("payYes").onclick = () => show(4);
+    document.getElementById("paySkip").onclick = () => { state.current.group = null; state.current.grade = null; commitService(); show(6); };
+    document.getElementById("toGrade").onclick = () => { buildGrades(); show(5); };
+    document.getElementById("skipGroup").onclick = () => { state.current.group = null; state.current.grade = null; commitService(); show(6); };
+    document.getElementById("skipGrade").onclick = () => { state.current.grade = null; commitService(); show(6); };
+    document.getElementById("toAnother").onclick = () => { commitService(); show(6); };
+    document.getElementById("addYes").onclick = () => { if (state.services.length >= 2) { show(7); return; } state.addingSecond = true; state.current = { branch: null, group: null, grade: null }; [...branchGrid.children].forEach(c => c.classList.remove("selected")); document.getElementById("toPayAsk").disabled = true; show(2); };
+    document.getElementById("addNo").onclick = () => show(7);
+    document.getElementById("toVso").onclick = () => show(8);
+    document.getElementById("toReview").onclick = async () => { 
+      const services = state.services.map(s => s.grade ? labelFor(BRANCHES, s.branch) + " " + s.grade : labelFor(BRANCHES, s.branch)).join(" · "); 
+      const vsos = state.vsos.map(c => labelFor(VSOS, c)).join(" · "); 
+      const payload = encode();
+      const titleLine = state.title ? `<div class="title">${state.title}</div>` : "";
+      document.getElementById("reviewCard").innerHTML = `
+        <div class="hello-band">Hello, my name is</div>
+        <div class="body">
+          <div class="name">${displayName()}</div>
+          ${titleLine}
+          <div class="call">${state.callSign || ""}</div>
+          <div class="chips">${state.hobbies.map(c => `<span class="chip">${labelFor(HOBBIES, c)}</span>`).join("")}</div>
+          <div class="meta">${services || ""}</div>
+          ${vsos ? `<div class="meta">${vsos}</div>` : ""}
+          <div class="footer-block">
+            <div class="tag-qr" id="tagQr"></div>
+            <div class="logo-mini">
+              <svg viewBox="163.202 44.126 633.596 609.299" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px">
+                <path stroke="#000" stroke-width="24" stroke-linejoin="round" d="m360.412 416.126-185.21-137.908h234.921l72.16-222.092 75.578 221.937 226.937.063L599.173 416"/>
+                <path stroke="#0b5394" stroke-width="24" stroke-linejoin="round" d="m354.94 445.79-65.748 195.635 168.376-122.672"/>
+                <path stroke="#c00" stroke-width="24" stroke-linejoin="round" d="m605.06 445.79 65.748 192.368-168.376-120.623"/>
+                <path fill="#38761d" d="M524.571 446.453q5.766 0 9.594 3.844 3.844 3.843 3.844 9.609 0 5.516-3.844 9.234-3.828 3.719-9.594 3.719h-81.61q-6.234 0-9.843-3.844-3.594-3.843-3.594-9.843t4.328-10.547l52.313-55.922q8.89-9.61 14.047-19.688 5.156-10.078 5.156-17.515 0-12-6.969-19.313-6.953-7.328-18.469-7.328-4.562 0-9.359 2.156t-9.25 6q-4.437 3.844-8.266 8.89-2.89 3.829-5.765 4.798-2.875.953-5.281.953-5.282 0-9.72-3.953-4.437-3.969-4.437-9.25 0-4.078 2.75-7.906 2.766-3.844 6.844-7.922 6-6 13.438-10.563 7.453-4.562 15.359-7.078 7.922-2.531 15.36-2.531 16.093 0 27.968 6.36 11.875 6.359 18.36 18t6.484 27.484q0 13.203-7.813 29.406-7.797 16.203-21 30.36l-32.39 34.562-2.641-2.172z"/>
+              </svg>
+            </div>
+            <div class="tagline">Veteran to Veteran · nametag.shklr.org</div>
+          </div>
+        </div>`; 
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.style.display = "block";
+        canvas.style.margin = "0 auto";
+        document.getElementById("tagQr").appendChild(canvas);
+        await QRCode.toCanvas(canvas, payload, { width: 56, margin: 1, errorCorrectionLevel: "L" });
+      } catch (e) {
+        const img = document.createElement("img");
+        img.width = 56; img.height = 56;
+        img.style.display = "block"; img.style.margin = "0 auto";
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=80x80&margin=4&ecc=L&data=" + encodeURIComponent(payload);
+        document.getElementById("tagQr").appendChild(img);
+      }
+      save(); show(9); 
+    };
+    document.getElementById("qrBack").onclick = () => show(9);
+    document.getElementById("toQr").onclick = async () => { const payload = encode(); document.getElementById("payloadBox").textContent = payload; const box = document.getElementById("qrBox"); box.innerHTML = ""; try { const canvas = document.createElement("canvas"); box.appendChild(canvas); await QRCode.toCanvas(canvas, payload, { width: 200, margin: 2, errorCorrectionLevel: "M" }); } catch (e) { const img = document.createElement("img"); img.width = 200; img.height = 200; img.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&ecc=M&data=" + encodeURIComponent(payload); box.appendChild(img); } save(); show(11); };
+    document.querySelectorAll("[data-back]").forEach(btn => btn.onclick = () => { const i = steps.findIndex(s => s.classList.contains("active")); if (i > 0) show(i - 1); });
+    document.getElementById("shareBtn").onclick = async () => { const payload = encode(); if (navigator.share) { try { await navigator.share({ title: "V2V Name Tag", text: payload }); return; } catch (e) {} } try { await navigator.clipboard.writeText(payload); document.getElementById("shareBtn").textContent = "Copied"; } catch (e) { alert(payload); } };
+    document.getElementById("printBtn").onclick = () => window.print();
+    document.getElementById("clearStorage").onclick = () => { if (confirm("Clear all saved selections from this device?")) { localStorage.removeItem("v2v-selection"); location.reload(); } };
+    document.getElementById("restartBtn").onclick = () => { if (confirm("Clear saved selections?")) { localStorage.removeItem("v2v-selection"); location.reload(); } };
+    load(); updateFooter(); updatePreview(); show(0);
+  </script>
 </body>
 </html>
