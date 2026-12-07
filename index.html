@@ -355,8 +355,8 @@
     function save() { localStorage.setItem("v2v-selection", JSON.stringify({ firstName: state.firstName, lastName: state.lastName, callSign: state.callSign, title: state.title, services: state.services, hobbies: state.hobbies, vsos: state.vsos })); updateFooter(); }
     function load() { try { const p = JSON.parse(localStorage.getItem("v2v-selection") || "null"); if (!p) return; Object.assign(state, { firstName: p.firstName || "", lastName: p.lastName || "", callSign: p.callSign || "", title: p.title || "", services: p.services || [], hobbies: p.hobbies || [], vsos: p.vsos || [] }); document.getElementById("firstName").value = state.firstName; document.getElementById("lastName").value = state.lastName; document.getElementById("callSign").value = state.callSign; document.getElementById("title").value = state.title; } catch (e) {} }
     function encode() { 
-      const first = (state.firstName || "MEMBER").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-      const last = (state.lastName || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      const first = (state.firstName || "MEMBER").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+      const last = (state.lastName || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
       const call = (state.callSign || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
       const name = last ? first + "." + last : first;
       const services = state.services.map(s => {
