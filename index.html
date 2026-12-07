@@ -167,7 +167,7 @@
 </head>
 <body>
   <header>
-    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.16</span></h1>
+    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.17</span></h1>
     <p>MUNBYN RW403B · USB to ChromeOS · 4 × 3 in · free for veterans and non-profit leaders</p>
     <div class="progress" id="progress"></div>
   </header>
@@ -323,6 +323,18 @@
       { code: "V3", label: "DAV", emo: "🎗️" }, { code: "V4", label: "AMVETS", emo: "⭐" },
       { code: "V5", label: "MCL", emo: "🦅" }, { code: "V6", label: "VVA", emo: "🌿" },
       { code: "V7", label: "Other", emo: "🏷️" }
+    ];
+    const VFW_TITLES = [
+      { code: "CMDR", label: "Commander" },
+      { code: "SVC", label: "Senior Vice Commander" },
+      { code: "JVC", label: "Junior Vice Commander" },
+      { code: "QM", label: "Quartermaster" },
+      { code: "ADJ", label: "Adjutant" },
+      { code: "CHAP", label: "Chaplain" },
+      { code: "SO", label: "Service Officer" },
+      { code: "TR1", label: "Trustee" },
+      { code: "JA", label: "Judge Advocate" },
+      { code: "SURG", label: "Surgeon" }
     ];
     const titleSelect = document.getElementById("title");
     VFW_TITLES.forEach(t => { const o = document.createElement("option"); o.value = t.code; o.textContent = t.label; titleSelect.appendChild(o); });
