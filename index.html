@@ -129,10 +129,10 @@
       position: absolute; bottom: 8px; left: 8px; width: 24px; height: 24px;
     }
     .review-card .corner-qr {
-      position: absolute; bottom: 8px; right: 8px; width: 48px; height: 48px;
+      position: absolute; bottom: 6px; right: 6px; width: 56px; height: 56px;
     }
     .review-card .corner-qr canvas, .review-card .corner-qr img {
-      width: 48px; height: 48px; display: block;
+      width: 56px; height: 56px; display: block;
     }
     .review-card .tagline { font-size: .5rem; text-align: center; color: var(--muted); letter-spacing: .02em; font-family: var(--font-brand); }
     .review-card .tag-qr canvas { display: block; margin: 0 auto; }
@@ -167,7 +167,7 @@
 </head>
 <body>
   <header>
-    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.20</span></h1>
+    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.21</span></h1>
     <p>MUNBYN RW403B · USB to ChromeOS · 4 × 3 in · free for veterans and non-profit leaders</p>
     <div class="progress" id="progress"></div>
   </header>
@@ -363,13 +363,9 @@
         const g = s.grade ? s.grade.replace(/[^0-9]/g, "") : "";
         return g ? s.branch + g : s.branch;
       }).join("+"); 
-      const parts = ["N:" + name]; 
-      if (call) parts.push("C:" + call);
-      if (state.title) parts.push("T:" + state.title); 
-      if (services) parts.push("S:" + services); 
-      if (state.hobbies.length) parts.push("H:" + state.hobbies.map(h => h.replace("H","")).join(",")); 
-      if (state.vsos.length) parts.push("V:" + state.vsos.map(v => v.replace("V","")).join(",")); 
-      return parts.join("|"); 
+      const hobbies = state.hobbies.map(h => h.replace("H","")).join(",");
+      const vsos = state.vsos.map(v => v.replace("V","")).join(",");
+      return [name, call, state.title || "", services, hobbies, vsos].join(";");
     }
     function updateFooter() {
       const bits = [];
@@ -399,27 +395,21 @@
       if (!yes) { state.title = ""; document.getElementById("title").value = ""; }
     });
     function decode(payload) {
-      const parts = payload.split("|");
-      const map = {};
-      parts.forEach(p => { const i = p.indexOf(":"); if (i > 0) map[p.slice(0, i)] = p.slice(i + 1); });
-      if (map.N) { 
-        const raw = map.N;
-        if (raw.includes(".")) {
-          const [f, l] = raw.split(".");
-          state.firstName = f.charAt(0) + f.slice(1).toLowerCase();
-          state.lastName = l ? l.charAt(0) + l.slice(1).toLowerCase() : "";
-        } else {
-          state.firstName = raw.charAt(0) + raw.slice(1).toLowerCase();
-          state.lastName = "";
-        }
-        document.getElementById("firstName").value = state.firstName;
-        document.getElementById("lastName").value = state.lastName;
+      const p = payload.split(";");
+      const raw = p[0] || "";
+      if (raw.includes(".")) {
+        const [f, l] = raw.split(".");
+        state.firstName = f.charAt(0) + f.slice(1).toLowerCase();
+        state.lastName = l ? l.charAt(0) + l.slice(1).toLowerCase() : "";
+      } else {
+        state.firstName = raw.charAt(0) + raw.slice(1).toLowerCase();
+        state.lastName = "";
       }
-      if (map.C) { state.callSign = map.C; document.getElementById("callSign").value = state.callSign; }
-      if (map.T) { state.title = map.T; document.getElementById("title").value = state.title; }
-      if (map.H) state.hobbies = map.H.split(",").filter(Boolean).map(n => "H" + n);
-      if (map.V) state.vsos = map.V.split(",").filter(Boolean).map(n => "V" + n);
-      if (map.S) state.services = map.S.split("+").map(s => {
+      document.getElementById("firstName").value = state.firstName;
+      document.getElementById("lastName").value = state.lastName;
+      if (p[1]) { state.callSign = p[1]; document.getElementById("callSign").value = state.callSign; }
+      if (p[2]) { state.title = p[2]; document.getElementById("title").value = state.title; }
+      if (p[3]) state.services = p[3].split("+").filter(Boolean).map(s => {
         const m = s.match(/^([A-Z]+)(\d+)?$/);
         if (!m) return { branch: s, group: null, grade: null };
         const branch = m[1];
@@ -430,8 +420,9 @@
         if (n >= 10) { group = "O"; grade = "O" + n; }
         return { branch, group, grade };
       });
+      if (p[4]) state.hobbies = p[4].split(",").filter(Boolean).map(n => "H" + n);
+      if (p[5]) state.vsos = p[5].split(",").filter(Boolean).map(n => "V" + n);
       save();
-      // Jump to the label preview (Review), not the QR screen
       document.getElementById("toReview").click();
     }
     let scanStream = null;
@@ -505,7 +496,7 @@
         canvas.style.display = "block";
         canvas.style.margin = "0 auto";
         document.getElementById("tagQr").appendChild(canvas);
-        await QRCode.toCanvas(canvas, payload, { width: 48, margin: 0, errorCorrectionLevel: "L" });
+        await QRCode.toCanvas(canvas, payload, { width: 56, margin: 0, errorCorrectionLevel: "L" });
       } catch (e) {
         const img = document.createElement("img");
         img.width = 56; img.height = 56;
