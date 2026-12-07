@@ -167,7 +167,7 @@
 </head>
 <body>
   <header>
-    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.11</span></h1>
+    <h1>V2V Name Tag <span style="font-weight:400;font-size:.7rem;color:var(--muted)">v0.12</span></h1>
     <p>MUNBYN RW403B · USB to ChromeOS · 4 × 3 in · free for veterans and non-profit leaders</p>
     <div class="progress" id="progress"></div>
   </header>
@@ -335,9 +335,9 @@
       const first = (state.firstName || "MEMBER").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
       const last = (state.lastName || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
       const call = (state.callSign || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+      const name = last ? first + "." + last : first;
       const services = state.services.map(s => s.grade ? s.branch + "." + s.grade : s.branch).join("+"); 
-      const parts = ["N:" + first]; 
-      if (last) parts.push("L:" + last);
+      const parts = ["N:" + name]; 
       if (call) parts.push("C:" + call);
       if (state.title) parts.push("T:" + state.title.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8)); 
       if (services) parts.push("S:" + services); 
@@ -370,8 +370,19 @@
       const parts = payload.split("|");
       const map = {};
       parts.forEach(p => { const i = p.indexOf(":"); if (i > 0) map[p.slice(0, i)] = p.slice(i + 1); });
-      if (map.N) { state.firstName = map.N.charAt(0) + map.N.slice(1).toLowerCase(); document.getElementById("firstName").value = state.firstName; }
-      if (map.L) { state.lastName = map.L.charAt(0) + map.L.slice(1).toLowerCase(); document.getElementById("lastName").value = state.lastName; } else { state.lastName = ""; document.getElementById("lastName").value = ""; }
+      if (map.N) { 
+        const raw = map.N;
+        if (raw.includes(".")) {
+          const [f, l] = raw.split(".");
+          state.firstName = f.charAt(0) + f.slice(1).toLowerCase();
+          state.lastName = l ? l.charAt(0) + l.slice(1).toLowerCase() : "";
+        } else {
+          state.firstName = raw.charAt(0) + raw.slice(1).toLowerCase();
+          state.lastName = "";
+        }
+        document.getElementById("firstName").value = state.firstName;
+        document.getElementById("lastName").value = state.lastName;
+      }
       if (map.C) { state.callSign = map.C; document.getElementById("callSign").value = state.callSign; }
       if (map.T) { state.title = map.T; document.getElementById("title").value = state.title; }
       if (map.S) state.services = map.S.split("+").map(s => { const [branch, grade] = s.split("."); return { branch, group: grade ? grade.charAt(0) : null, grade: grade || null }; });
