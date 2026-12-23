@@ -60,11 +60,13 @@
       }
 
       .raw-local-svg svg,
-      .svg-preview-box svg {
+      .svg-preview-box svg,
+      .rank-folder-img {
         max-width: 100%;
         max-height: 100%;
         width: 100%;
         height: 100%;
+        object-fit: contain;
       }
     </style>
   </head>
@@ -77,7 +79,7 @@
             U.S. Armed Forces Rank Insignia Matrix
           </h1>
           <p class="text-xs text-slate-600 dark:text-slate-400">
-            All 6 branches • Enlisted (E-1–E-9), Warrant (W-1–W-5), Officer (O-1–O-11) • Raw Local ZIP &amp; Normalized SVG Tools
+            All 6 branches • Enlisted (E-1–E-9), Warrant (W-1–W-5), Officer (O-1–O-11) • Devices load from the ranks/ folder
           </p>
         </div>
 
@@ -153,7 +155,7 @@
           <span id="visibleCellsCount" class="font-mono text-slate-900 dark:text-slate-200">0</span> pay-grade slots
         </div>
         <div class="text-[11px] text-slate-500">
-          Click a cell, then Use on name tag • Local ZIP SVGs render raw without normalization
+          Click a cell, then Use on name tag. Devices open from the ranks/ folder.
         </div>
       </div>
 
@@ -271,6 +273,7 @@
     ></div>
 
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="rank-render.js"></script>
     <script>
       const BRANCHES = [
         { id: 'army', name: 'U.S. Army', shortName: 'Army', tagName: 'US Army', serviceCode: 'usa', accent: '#65a30d' },
@@ -437,165 +440,18 @@
 </svg>`;
       }
 
-      // Parse CSS/SVG color string into { r, g, b, lum } or null if transparent/none/currentColor
-      function parseSvgColorToRgb(colorStr) {
-        if (!colorStr) return null;
-        const c = colorStr.trim().toLowerCase();
-        if (!c || c === 'none' || c === 'transparent' || c === 'inherit' || c === 'currentcolor' || c.startsWith('url(')) {
-          return null;
-        }
-        if (c === 'black') return { r: 0, g: 0, b: 0, lum: 0 };
-        if (c === 'white') return { r: 255, g: 255, b: 255, lum: 255 };
-
-        if (c.startsWith('#')) {
-          let hex = c.slice(1);
-          if (hex.length === 3 || hex.length === 4) {
-            hex = hex.slice(0, 3).split('').map(ch => ch + ch).join('');
-          } else if (hex.length >= 6) {
-            hex = hex.slice(0, 6);
-          } else {
-            return null;
-          }
-          const num = parseInt(hex, 16);
-          if (Number.isNaN(num)) return null;
-          const r = (num >> 16) & 255;
-          const g = (num >> 8) & 255;
-          const b = num & 255;
-          return { r, g, b, lum: 0.2126 * r + 0.7152 * g + 0.0722 * b };
-        }
-
-        const rgbMatch = c.match(/^rgba?\(\s*([\d.]+)%?\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?(?:\s*,\s*([\d.]+))?\s*\)$/);
-        if (rgbMatch) {
-          if (rgbMatch[4] !== undefined && parseFloat(rgbMatch[4]) === 0) return null;
-          const r = Math.min(255, Math.max(0, parseFloat(rgbMatch[1])));
-          const g = Math.min(255, Math.max(0, parseFloat(rgbMatch[2])));
-          const b = Math.min(255, Math.max(0, parseFloat(rgbMatch[3])));
-          return { r, g, b, lum: 0.2126 * r + 0.7152 * g + 0.0722 * b };
-        }
-
-        return null;
-      }
-
       function getEffectiveModeForCache(cached) {
         if (!cached) return state.normMode;
         if (cached.cellModeOverride === 'stroke') return 'raw';
         return cached.cellModeOverride || state.normMode;
       }
 
-      // Convert colors to high-contrast monochrome without adding or altering strokes
-      function normalizeSvgMarkup(rawSvg, _unusedStrokeWidth = null, monochrome = false) {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(rawSvg, 'image/svg+xml');
-        const svgEl = doc.querySelector('svg');
-        if (!svgEl || doc.querySelector('parsererror')) {
-          return rawSvg;
-        }
+      function folderFileFor(branch, grade) {
+        return `ranks/${branch.serviceCode}_${grade.id}.svg`;
+      }
 
-        if (!svgEl.getAttribute('xmlns')) {
-          svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-        }
-        if (!svgEl.getAttribute('viewBox')) {
-          const w = parseFloat(svgEl.getAttribute('width')) || 120;
-          const h = parseFloat(svgEl.getAttribute('height')) || 120;
-          svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        }
-        svgEl.classList.add('rank-svg');
-
-        if (!monochrome) {
-          return new XMLSerializer().serializeToString(svgEl);
-        }
-
-        const shapeSelector = 'path, rect, circle, ellipse, polygon, polyline, line';
-        const shapes = Array.from(svgEl.querySelectorAll(shapeSelector)).filter(
-          el => !el.closest('defs, clipPath, mask, marker, pattern')
-        );
-
-        // Find the dominant background/lightest color so dark badges/inlays don't invert negatively
-        const colorCounts = new Map();
-        let maxLum = 0;
-
-        const recordColor = (colorStr) => {
-          const rgb = parseSvgColorToRgb(colorStr);
-          if (!rgb) return null;
-          if (rgb.lum > maxLum) maxLum = rgb.lum;
-          const key = `${Math.round(rgb.r / 16)},${Math.round(rgb.g / 16)},${Math.round(rgb.b / 16)}`;
-          const prev = colorCounts.get(key) || { count: 0, lumSum: 0 };
-          prev.count += 1;
-          prev.lumSum += rgb.lum;
-          colorCounts.set(key, prev);
-          return rgb;
-        };
-
-        shapes.forEach(el => {
-          const styleAttr = el.getAttribute('style') || '';
-          const fillMatch = styleAttr.match(/(?:^|;)\s*fill\s*:\s*([^;]+)/i);
-          const strokeMatch = styleAttr.match(/(?:^|;)\s*stroke\s*:\s*([^;]+)/i);
-          const fillVal = fillMatch ? fillMatch[1] : el.getAttribute('fill');
-          const strokeVal = strokeMatch ? strokeMatch[1] : el.getAttribute('stroke');
-          recordColor(fillVal);
-          recordColor(strokeVal);
-        });
-
-        let dominantLum = maxLum;
-        let bestScore = -1;
-        for (const [, info] of colorCounts.entries()) {
-          const avgLum = info.lumSum / info.count;
-          // Favor light/background colors and frequent colors to avoid dark-badge inversion
-          const score = info.count * (avgLum > 160 ? 2.5 : 1.0);
-          if (score > bestScore) {
-            bestScore = score;
-            dominantLum = avgLum;
-          }
-        }
-
-        // Pixels brighter than or near the light background become white (#ffffff); darker foregrounds become black (#000000)
-        const threshold = maxLum > 150
-          ? Math.min(235, Math.max(120, (dominantLum + maxLum) * 0.48))
-          : 128;
-
-        shapes.forEach(el => {
-          const styleAttr = el.getAttribute('style') || '';
-          const styleMap = {};
-          styleAttr.split(';').forEach(pair => {
-            const idx = pair.indexOf(':');
-            if (idx > -1) {
-              const k = pair.slice(0, idx).trim().toLowerCase();
-              const v = pair.slice(idx + 1).trim();
-              if (k) styleMap[k] = v;
-            }
-          });
-
-          const rawFill = styleMap.fill !== undefined ? styleMap.fill : el.getAttribute('fill');
-          const rawStroke = styleMap.stroke !== undefined ? styleMap.stroke : el.getAttribute('stroke');
-
-          if (rawFill && rawFill.toLowerCase() !== 'none' && rawFill.toLowerCase() !== 'transparent') {
-            const fRgb = parseSvgColorToRgb(rawFill);
-            if (fRgb) {
-              const isLightBg = fRgb.lum >= threshold;
-              const monoFill = isLightBg ? '#ffffff' : '#000000';
-              el.setAttribute('fill', monoFill);
-              delete styleMap.fill;
-            }
-          }
-
-          if (rawStroke && rawStroke.toLowerCase() !== 'none' && rawStroke.toLowerCase() !== 'transparent') {
-            const sRgb = parseSvgColorToRgb(rawStroke);
-            if (sRgb) {
-              const monoStroke = sRgb.lum >= threshold ? '#ffffff' : '#000000';
-              el.setAttribute('stroke', monoStroke);
-              delete styleMap.stroke;
-            }
-          }
-
-          const remainingStyles = Object.entries(styleMap).map(([k, v]) => `${k}:${v}`).join(';');
-          if (remainingStyles) {
-            el.setAttribute('style', remainingStyles);
-          } else {
-            el.removeAttribute('style');
-          }
-        });
-
-        return new XMLSerializer().serializeToString(svgEl);
+      function folderImageMarkup(branch, grade) {
+        return `<img class="rank-folder-img" src="${folderFileFor(branch, grade)}" alt="${escapeHtml(branch.shortName)} ${escapeHtml(grade.code)}" data-grade="${escapeHtml(grade.code)}" draggable="false">`;
       }
 
       function getInlineSvgForEntry(entry, branch, grade) {
@@ -606,12 +462,13 @@
           if (mode === 'raw') {
             return cached.rawDisplayMarkup || `<div class="raw-local-svg">${cached.rawSvg}</div>`;
           }
-          return normalizeSvgMarkup(cached.rawSvg, null, mode === 'monochrome');
+          try {
+            return normalizeSvgMarkup(cached.rawSvg, null, mode === 'monochrome', grade.id);
+          } catch (err) {
+            return cached.rawDisplayMarkup || folderImageMarkup(branch, grade);
+          }
         }
-        const fallback = buildFallbackNormalizedSvg(branch, grade, entry);
-        return state.normMode === 'monochrome'
-          ? normalizeSvgMarkup(fallback, null, true)
-          : fallback;
+        return folderImageMarkup(branch, grade);
       }
 
       function renderBranchToggles() {
@@ -721,15 +578,15 @@
             const cached = normalizedSvgCache.get(`${branch.id}:${grade.id}`);
             const effectiveMode = getEffectiveModeForCache(cached);
             const badgeText = !cached
-              ? (state.normMode === 'monochrome' ? 'MONO PLACEHOLDER' : 'VECTOR SVG')
+              ? 'RANKS/'
               : effectiveMode === 'monochrome'
                 ? 'MONOCHROME'
                 : 'RAW SVG';
-            const badgeClass = effectiveMode === 'monochrome'
-              ? 'bg-zinc-900 text-white border-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-300'
-              : effectiveMode === 'raw' && cached
-                ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
-                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
+            const badgeClass = !cached
+              ? 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+              : effectiveMode === 'monochrome'
+                ? 'bg-zinc-900 text-white border-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-300'
+                : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30';
 
             td.innerHTML = `
               <div
@@ -818,24 +675,20 @@
               statusEl.textContent = `Showing original SVG (${cached.localFileName || cached.sourceUrl}) without stroke or color normalization.`;
             }
           } else {
-            const processed = normalizeSvgMarkup(cached.rawSvg, null, true);
+            const processed = normalizeSvgMarkup(cached.rawSvg, null, true, grade.id);
             previewEl.innerHTML = processed;
             codeEl.value = processed;
             modeLabel.textContent = 'MONOCHROME (B&W)';
             if (statusEl) {
-              statusEl.textContent = 'Monochrome active: light background tones mapped to #ffffff and dark insignia features to #000000 with original stroke weights preserved.';
+              statusEl.textContent = 'Monochrome keeps one ink color. Gold bars and oak leaves are black with a white edge. Silver ones are an outline only, so O-1 differs from O-2 and O-4 from O-5. Stripes on a black badge stay light.';
             }
           }
         } else {
-          const fallbackSvg = buildFallbackNormalizedSvg(branch, grade, entry);
-          const rendered = state.normMode === 'monochrome'
-            ? normalizeSvgMarkup(fallbackSvg, null, true)
-            : fallbackSvg;
-          previewEl.innerHTML = rendered;
-          codeEl.value = rendered;
-          modeLabel.textContent = state.normMode === 'monochrome' ? 'PLACEHOLDER (MONOCHROME)' : 'PLACEHOLDER SVG';
+          previewEl.innerHTML = `<div class="raw-local-svg">${folderImageMarkup(branch, grade)}</div>`;
+          codeEl.value = '';
+          modeLabel.textContent = 'RANKS FOLDER';
           if (statusEl) {
-            statusEl.textContent = `Ready to edit or load via ZIP (${branch.serviceCode}_${grade.id}.svg).`;
+            statusEl.textContent = `Showing ${folderFileFor(branch, grade)} from the ranks folder.`;
           }
         }
       }
@@ -867,11 +720,11 @@
           if (mode === 'raw') {
             return cached.rawSvg;
           }
-          return normalizeSvgMarkup(cached.rawSvg, null, mode === 'monochrome');
+          return normalizeSvgMarkup(cached.rawSvg, null, mode === 'monochrome', grade.id);
         }
         const fallback = buildFallbackNormalizedSvg(branch, grade, rank);
         return state.normMode === 'monochrome'
-          ? normalizeSvgMarkup(fallback, null, true)
+          ? normalizeSvgMarkup(fallback, null, true, grade.id)
           : fallback;
       }
 
@@ -1081,18 +934,88 @@
         renderMatrix();
       });
 
+      // Opened as a file, fetch() cannot read ranks/*.svg, so the cells stay <img> tags.
+      // ranks-pack.js is a classic script of those same drawings and does load from file://.
+      function rankTextCoverage() {
+        let needed = 0;
+        let have = 0;
+        for (const branch of BRANCHES) {
+          for (const grade of PAY_GRADES) {
+            const entry = RANK_MATRIX[branch.id]?.[grade.id];
+            if (!entry || entry.na) continue;
+            needed += 1;
+            if (normalizedSvgCache.has(`${branch.id}:${grade.id}`)) have += 1;
+          }
+        }
+        return { needed, have };
+      }
+      function ingestRankPack() {
+        const pack = window.RANK_SVG || {};
+        for (const branch of BRANCHES) {
+          for (const grade of PAY_GRADES) {
+            const entry = RANK_MATRIX[branch.id]?.[grade.id];
+            if (!entry || entry.na) continue;
+            const cacheKey = `${branch.id}:${grade.id}`;
+            if (normalizedSvgCache.has(cacheKey)) continue;
+            const raw = pack[`${branch.serviceCode}_${grade.id}`];
+            if (!raw || !raw.includes('<svg')) continue;
+            try {
+              const prepared = prepareRawLocalSvg(raw);
+              normalizedSvgCache.set(cacheKey, {
+                rawSvg: prepared.rawSvg,
+                rawDisplayMarkup: prepared.displayMarkup,
+                cellModeOverride: null,
+                sourceUrl: `ranks/${branch.serviceCode}_${grade.id}.svg`,
+                localFileName: `${branch.serviceCode}_${grade.id}.svg`,
+                liveFetched: false
+              });
+            } catch (err) {
+              /* skip a drawing the pack could not parse */
+            }
+          }
+        }
+      }
+      function ensureRankText() {
+        const coverage = rankTextCoverage();
+        if (coverage.have > 0 && coverage.have >= coverage.needed - 8) return Promise.resolve(coverage);
+        if (ensureRankText.promise) return ensureRankText.promise;
+        ensureRankText.promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'ranks-pack.js';
+          script.onload = () => {
+            ingestRankPack();
+            resolve(rankTextCoverage());
+          };
+          script.onerror = () => reject(new Error('ranks-pack.js'));
+          document.head.appendChild(script);
+        });
+        return ensureRankText.promise;
+      }
+      function paintNormMode() {
+        document.querySelectorAll('.norm-mode-btn').forEach(b => {
+          const active = b.dataset.mode === state.normMode;
+          b.className = `norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
+            active
+              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+      }
+
       // Global Normalization Mode Switcher (Raw / Monochrome)
       document.querySelectorAll('.norm-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           state.normMode = btn.dataset.mode;
-          document.querySelectorAll('.norm-mode-btn').forEach(b => {
-            const active = b.dataset.mode === state.normMode;
-            b.className = `norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
-              active
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`;
-          });
+          paintNormMode();
+          if (state.normMode === 'monochrome') {
+            const coverage = rankTextCoverage();
+            if (coverage.have === 0) showToast('Applying monochrome…');
+            try {
+              await ensureRankText();
+            } catch (err) {
+              showToast('Monochrome needs the rank drawings in ranks-pack.js.');
+            }
+          }
           renderMatrix();
           if (state.selectedCell) updateModalPreviewArea();
         });
@@ -1131,12 +1054,13 @@
         const branch = BRANCHES.find(b => b.id === branchId);
         const entry = RANK_MATRIX[branchId]?.[gradeId];
         if (!branch || !entry || entry.na) return;
+        const cachedRank = normalizedSvgCache.get(`${branchId}:${gradeId}`);
         const payload = {
           type: 'v2v:use-rank',
           branchLabel: branch.tagName,
           gradeCode: gradeId.toUpperCase(),
           title: entry.title,
-          svg: getExportableSvgForCell(branchId, gradeId)
+          svg: cachedRank && cachedRank.rawSvg ? cachedRank.rawSvg : getExportableSvgForCell(branchId, gradeId)
         };
         if (window.parent && window.parent !== window) {
           window.parent.postMessage(payload, location.origin);
@@ -1193,41 +1117,57 @@
       });
 
 
-      // Auto-load SVGs from ranks/ folder
+      // Read SVG text from ranks/ when the browser allows it (a local server or GitHub Pages).
+      // Opened as a file, fetch is blocked, and the cells keep the folder images instead.
       async function autoLoadRanks() {
-        const branchCodes = { army: 'usa', navy: 'usn', usmc: 'usmc', usaf: 'usaf', ussf: 'ussf', uscg: 'uscg' };
-        let loaded = 0;
+        const jobs = [];
         for (const branch of BRANCHES) {
-          const code = branchCodes[branch.id];
-          if (!code) continue;
           for (const grade of PAY_GRADES) {
             const entry = RANK_MATRIX[branch.id]?.[grade.id];
             if (!entry || entry.na) continue;
-            const filename = `${code}_${grade.id}.svg`;
+            jobs.push({ branch, grade, filename: `${branch.serviceCode}_${grade.id}.svg` });
+          }
+        }
+        let loaded = 0;
+        async function worker() {
+          while (jobs.length) {
+            const job = jobs.shift();
             try {
-              const resp = await fetch(`ranks/${filename}`);
+              const resp = await fetch(`ranks/${job.filename}`);
               if (!resp.ok) continue;
               const rawSvg = await resp.text();
+              if (!rawSvg.includes('<svg')) continue;
               const prepared = prepareRawLocalSvg(rawSvg);
-              normalizedSvgCache.set(`${branch.id}:${grade.id}`, {
+              normalizedSvgCache.set(`${job.branch.id}:${job.grade.id}`, {
                 rawSvg: prepared.rawSvg,
                 rawDisplayMarkup: prepared.displayMarkup,
                 cellModeOverride: null,
-                sourceUrl: `ranks/${filename}`,
-                localFileName: filename,
+                sourceUrl: `ranks/${job.filename}`,
+                localFileName: job.filename,
                 liveFetched: true
               });
               loaded++;
             } catch (e) {
-              // ignore missing files
+              // file:// pages cannot read the SVG text; the image tag still draws it
             }
           }
         }
+        await Promise.all(Array.from({ length: 8 }, worker));
         if (loaded > 0) {
           renderMatrix();
-          showToast(`Auto-loaded ${loaded} rank SVGs from ranks/ folder.`);
+          if (state.selectedCell) updateModalPreviewArea();
+          showToast(`Loaded ${loaded} devices from the ranks/ folder.`);
         }
       }
+
+      document.addEventListener('error', (event) => {
+        const img = event.target;
+        if (!(img instanceof HTMLImageElement) || !img.classList.contains('rank-folder-img')) return;
+        const note = document.createElement('span');
+        note.className = 'text-[10px] font-mono text-slate-400';
+        note.textContent = img.dataset.grade || '';
+        img.replaceWith(note);
+      }, true);
       // Initialize UI
       applyTheme(state.themePreference);
       renderBranchToggles();

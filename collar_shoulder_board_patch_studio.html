@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insignia Wear Studio — Collar, Shoulder Board &amp; Patch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: "class" };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .preview-stage {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .preview-stage svg {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-100">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+          Insignia Wear Studio
+        </h1>
+        <p class="text-xs text-slate-400">
+          Collar Devices • Shoulder Boards (Warrant &amp; Officer) • Shoulder Patches (Enlisted + Defunct Emblems)
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label
+          for="archiveZipInput"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 cursor-pointer transition"
+        >
+          Load Archive.zip
+        </label>
+        <input id="archiveZipInput" type="file" accept=".zip,application/zip" class="hidden" />
+
+        <button
+          id="copySvgBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer transition"
+        >
+          Copy SVG
+        </button>
+        <button
+          id="downloadSvgBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white cursor-pointer transition"
+        >
+          Download SVG
+        </button>
+        <button
+          id="downloadPngBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer transition"
+        >
+          Download PNG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Left Controls -->
+    <section class="lg:col-span-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-4">
+      <div>
+        <label for="wearFormatSelect" class="block text-xs font-semibold text-slate-200 mb-1">
+          Wear Format
+        </label>
+        <select
+          id="wearFormatSelect"
+          class="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+        >
+          <option value="collar-device" selected>Collar Device</option>
+          <option value="shoulder-board">Shoulder Board (Warrant &amp; Officer)</option>
+          <option value="shoulder-patch">Shoulder Patch (Enlisted)</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="branchSelect" class="block text-xs font-medium text-slate-300 mb-1">
+            Branch
+          </label>
+          <select
+            id="branchSelect"
+            class="w-full rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+          >
+            <option value="usa">U.S. Army</option>
+            <option value="usn">U.S. Navy</option>
+            <option value="usmc">U.S. Marine Corps</option>
+            <option value="usaf">U.S. Air Force</option>
+            <option value="ussf">U.S. Space Force</option>
+            <option value="uscg">U.S. Coast Guard</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="gradeSelect" class="block text-xs font-medium text-slate-300 mb-1">
+            Pay Grade (★ = Archive)
+          </label>
+          <select
+            id="gradeSelect"
+            class="w-full rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+          ></select>
+        </div>
+      </div>
+
+      <div id="historicEmblemWrap">
+        <label for="historicEmblemSelect" class="block text-xs font-medium text-slate-300 mb-1">
+          Historic / Defunct Emblem (Shoulder Patch)
+        </label>
+        <select
+          id="historicEmblemSelect"
+          class="w-full rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+        ></select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="finishPresetSelect" class="block text-xs font-medium text-slate-300 mb-1">
+            Finish Preset
+          </label>
+          <select
+            id="finishPresetSelect"
+            class="w-full rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+          >
+            <option value="brass-dark" selected>Brass on Dark</option>
+            <option value="silver-navy">Silver on Navy</option>
+            <option value="olive-drab">Olive Drab</option>
+            <option value="ivory-gold">Ivory &amp; Gold</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="fontSizePresetSelect" class="block text-xs font-medium text-slate-300 mb-1">
+            Font Size Preset
+          </label>
+          <select
+            id="fontSizePresetSelect"
+            class="w-full rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+          >
+            <option value="normal">Normal</option>
+            <option value="xl" selected>XL</option>
+            <option value="2xl">2XL</option>
+            <option value="3xl">3XL</option>
+            <option value="4xl">4XL</option>
+            <option value="5xl">5XL</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="letteringPresetSelect" class="block text-xs font-medium text-slate-300 mb-1">
+            Lettering Preset
+          </label>
+          <select
+            id="letteringPresetSelect"
+            class="w-full rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+          >
+            <option value="embroidered" selected>Rounded Embroidered</option>
+            <option value="condensed">Condensed Block</option>
+            <option value="heavy">Heavy Block</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="inkModeSelect" class="block text-xs font-medium text-slate-300 mb-1">
+            Insignia Ink Mode
+          </label>
+          <select
+            id="inkModeSelect"
+            class="w-full rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+          >
+            <option value="raw" selected>Raw Archive SVG</option>
+            <option value="monochrome">Monochrome</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="labelInput" class="block text-xs font-medium text-slate-300 mb-1">
+          Custom Inscription / Unit Tag
+        </label>
+        <input
+          id="labelInput"
+          type="text"
+          value="LINEAGE & HONORS"
+          class="w-full rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
+        />
+      </div>
+
+      <div
+        id="statusBanner"
+        class="rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-2.5 text-[11px] text-slate-300 leading-relaxed"
+      >
+        Archive.zip manifest loaded (135 entries). Checking ranks/*.svg and window.RANK_SVG…
+      </div>
+    </section>
+
+    <!-- Right Preview -->
+    <section class="lg:col-span-8 rounded-2xl border border-slate-800 bg-slate-900/50 p-4 sm:p-6 flex flex-col justify-center overflow-hidden">
+      <div id="previewStage" class="preview-stage w-full"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // Strict bounding constants (viewBox 960x540, >= 36px safe margin on all sides)
+      const CANVAS_W = 960;
+      const CANVAS_H = 540;
+      const SAFE_MARGIN = 36;
+      const SAFE_X = SAFE_MARGIN;
+      const SAFE_Y = SAFE_MARGIN;
+      const SAFE_W = CANVAS_W - SAFE_MARGIN * 2; // 888
+      const SAFE_H = CANVAS_H - SAFE_MARGIN * 2; // 468
+      const CENTER_X = CANVAS_W / 2; // 480
+
+      // Exact 135-entry Archive.zip manifest
+      const ARCHIVE_ZIP_META = Object.freeze({
+        name: "Archive.zip",
+        mimeType: "application/zip",
+        compressedSize: 156130,
+        entries: 135,
+        totalSize: 584762
+      });
+
+      const ARCHIVE_MANIFEST_KEYS = [
+        "usn_e-7", "uscg_e-9", "usn_e-9", "uscg_e-8", "usn_e-8", "usa_o-4", "uscg_e-7", "usa_o-3",
+        "usa_o-10", "uscg_o-10", "ussf_o-10", "usaf_o-10", "usmc_o-10", "usn_o-10", "usa_o-9", "uscg_o-9",
+        "ussf_o-9", "usaf_o-9", "usmc_o-9", "usn_o-9", "usa_o-8", "uscg_o-8", "ussf_o-8", "usaf_o-8",
+        "usmc_o-8", "usn_o-8", "usa_o-7", "uscg_o-7", "usn_o-7", "usmc_o-7", "usaf_o-7", "ussf_o-7",
+        "uscg_o-3", "usn_o-3", "usmc_o-3", "ussf_o-3", "usaf_o-3", "usn_o-1", "usmc_o-1", "usaf_o-1",
+        "ussf_o-1", "uscg_o-1", "usmc_o-2", "usaf_o-2", "ussf_o-2", "usn_o-2", "uscg_o-2", "usa_o-6",
+        "uscg_o-6", "ussf_o-6", "usaf_o-6", "usmc_o-6", "usn_o-6", "ussf_o-4", "uscg_o-4", "usaf_o-4",
+        "usmc_o-4", "usn_o-4", "usa_o-5", "ussf_o-5", "uscg_o-5", "usaf_o-5", "usmc_o-5", "usn_o-5",
+        "usa_o-1", "usa_o-2", "usn_e-5", "uscg_e-4", "usn_e-4", "uscg_e-5", "usn_e-6", "uscg_e-6",
+        "ussf_e-9", "ussf_e-8", "ussf_e-7", "ussf_e-6", "ussf_e-5", "ussf_e-4", "ussf_e-3", "ussf_e-2",
+        "ussf_e-1", "usaf_e-9", "usaf_e-8", "usaf_e-7", "usaf_e-6", "usaf_e-5", "usaf_e-4", "usaf_e-3",
+        "usaf_e-2", "usmc_e-9", "usmc_e-8", "usmc_e-7", "usmc_e-6", "usmc_e-5", "usmc_e-4", "usmc_e-2",
+        "usmc_e-3", "usa_e-2", "usa_e-3", "usa_e-4", "usa_e-5", "usa_e-7", "usa_e-6", "usa_e-8",
+        "usa_e-9", "usn_w-5", "usn_w-4", "usn_w-3", "usn_w-2", "usn_w-1", "usn_o-11", "usn_e-3",
+        "usn_e-2", "usn_e-1", "usmc_w-5", "usmc_w-4", "usmc_w-3", "usmc_w-2", "usmc_w-1", "usmc_e-1",
+        "uscg_w-4", "uscg_w-3", "uscg_w-2", "uscg_e-3", "uscg_e-2", "uscg_e-1", "usaf_o-11", "usaf_e-1",
+        "usa_w-5", "usa_w-4", "usa_w-3", "usa_w-2", "usa_w-1", "usa_o-11", "usa_e-1"
+      ];
+      const ARCHIVE_MANIFEST_SET = new Set(ARCHIVE_MANIFEST_KEYS);
+
+      const BRANCH_NAMES = {
+        usa: "U.S. Army",
+        usn: "U.S. Navy",
+        usmc: "U.S. Marine Corps",
+        usaf: "U.S. Air Force",
+        ussf: "U.S. Space Force",
+        uscg: "U.S. Coast Guard"
+      };
+
+      const ENLISTED_GRADES = [
+        { id: "e-1", label: "E-1" }, { id: "e-2", label: "E-2" }, { id: "e-3", label: "E-3" },
+        { id: "e-4", label: "E-4" }, { id: "e-5", label: "E-5" }, { id: "e-6", label: "E-6" },
+        { id: "e-7", label: "E-7" }, { id: "e-8", label: "E-8" }, { id: "e-9", label: "E-9" }
+      ];
+
+      const WARRANT_OFFICER_GRADES = [
+        { id: "w-1", label: "W-1" }, { id: "w-2", label: "W-2" }, { id: "w-3", label: "W-3" },
+        { id: "w-4", label: "W-4" }, { id: "w-5", label: "W-5" },
+        { id: "o-1", label: "O-1" }, { id: "o-2", label: "O-2" }, { id: "o-3", label: "O-3" },
+        { id: "o-4", label: "O-4" }, { id: "o-5", label: "O-5" }, { id: "o-6", label: "O-6" },
+        { id: "o-7", label: "O-7" }, { id: "o-8", label: "O-8" }, { id: "o-9", label: "O-9" },
+        { id: "o-10", label: "O-10" }, { id: "o-11", label: "O-11 (5-Star)" }
+      ];
+
+      const GRADES_BY_FORMAT = {
+        "collar-device": [...ENLISTED_GRADES, ...WARRANT_OFFICER_GRADES],
+        "shoulder-board": WARRANT_OFFICER_GRADES,
+        "shoulder-patch": ENLISTED_GRADES
+      };
+
+      const HISTORIC_EMBLEMS = [
+        { id: "aaf", code: "AAF", name: "Army Air Forces (1941–1947)", bg: "#1D4ED8", accent: "#FACC15" },
+        { id: "asf", code: "ASF", name: "Army Service Forces (1942–1946)", bg: "#374151", accent: "#E5E7EB" },
+        { id: "wac", code: "WAC", name: "Women's Army Corps (1942–1978)", bg: "#1E3A8A", accent: "#FDE047" },
+        { id: "uslhs", code: "USLHS", name: "Lighthouse Service (1789–1939)", bg: "#0F172A", accent: "#F8FAFC" },
+        { id: "usrcs", code: "USRCS", name: "Revenue Cutter Service (1790–1915)", bg: "#7F1D1D", accent: "#FCD34D" },
+        { id: "cac", code: "CAC", name: "Coast Artillery Corps (1901–1950)", bg: "#991B1B", accent: "#FEF08A" }
+      ];
+
+      const FINISH_PRESETS = {
+        "brass-dark": { bg: "#0F172A", panel: "#1E293B", border: "#D4AF37", text: "#F8FAFC", muted: "#94A3B8" },
+        "silver-navy": { bg: "#0B192C", panel: "#152B47", border: "#CBD5E1", text: "#F1F5F9", muted: "#94A3B8" },
+        "olive-drab": { bg: "#1A2218", panel: "#2A3626", border: "#9CA36B", text: "#ECFCCB", muted: "#A3B18A" },
+        "ivory-gold": { bg: "#F5F0E3", panel: "#EAE2CE", border: "#9A7421", text: "#1E293B", muted: "#57534E" }
+      };
+
+      const FONT_SIZES = {
+        normal: 16,
+        xl: 20,
+        "2xl": 24,
+        "3xl": 28,
+        "4xl": 32,
+        "5xl": 36
+      };
+
+      const LETTERING_PRESETS = {
+        embroidered: { family: "'Quicksand', 'Nunito', sans-serif", weight: 700, scaleX: 0.94, spacing: 2.2 },
+        condensed: { family: "'Inter', 'Arial Narrow', sans-serif", weight: 700, scaleX: 0.82, spacing: 1.8 },
+        heavy: { family: "'Inter', 'Arial Black', sans-serif", weight: 800, scaleX: 1.0, spacing: 1.5 }
+      };
+
+      const rankArchiveCache = new Map();
+
+      const els = {
+        wearFormat: document.getElementById("wearFormatSelect"),
+        branch: document.getElementById("branchSelect"),
+        grade: document.getElementById("gradeSelect"),
+        historicEmblemWrap: document.getElementById("historicEmblemWrap"),
+        historicEmblem: document.getElementById("historicEmblemSelect"),
+        finish: document.getElementById("finishPresetSelect"),
+        fontSize: document.getElementById("fontSizePresetSelect"),
+        lettering: document.getElementById("letteringPresetSelect"),
+        inkMode: document.getElementById("inkModeSelect"),
+        label: document.getElementById("labelInput"),
+        status: document.getElementById("statusBanner"),
+        preview: document.getElementById("previewStage"),
+        archiveZipInput: document.getElementById("archiveZipInput")
+      };
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function populateHistoricEmblems() {
+        els.historicEmblem.innerHTML = HISTORIC_EMBLEMS.map(
+          (e) => `<option value="${esc(e.id)}">${esc(e.code)} — ${esc(e.name)}</option>`
+        ).join("");
+      }
+
+      function populateGrades(format, preserve) {
+        const list = GRADES_BY_FORMAT[format] || GRADES_BY_FORMAT["collar-device"];
+        const branch = els.branch.value.toLowerCase();
+        const prev = preserve ? els.grade.value : "";
+        els.grade.innerHTML = list.map((g) => {
+          const key = `${branch}_${g.id}`;
+          const marker = ARCHIVE_MANIFEST_SET.has(key) ? " ★" : "";
+          return `<option value="${esc(g.id)}">${esc(g.label)}${marker}</option>`;
+        }).join("");
+        if (prev && list.some((g) => g.id === prev)) {
+          els.grade.value = prev;
+        }
+      }
+
+      function syncFormatVisibility() {
+        const isPatch = els.wearFormat.value === "shoulder-patch";
+        els.historicEmblemWrap.classList.toggle("hidden", !isPatch);
+      }
+
+      function parseNumericDimension(val) {
+        if (!val) return NaN;
+        const n = parseFloat(String(val).replace(/px$/i, ""));
+        return Number.isFinite(n) && n > 0 ? n : NaN;
+      }
+
+      // Normalize external/loaded rank SVGs: strip fixed width/height, preserve/synthesize viewBox
+      function normalizeRankSvgPayload(rawSvg, fallbackBranch, fallbackGrade, fallbackColor) {
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(rawSvg, "image/svg+xml");
+          const svgEl = doc.querySelector("svg");
+          if (!svgEl || doc.querySelector("parsererror")) {
+            return { viewBox: "0 0 120 120", inner: `<rect x="10" y="10" width="100" height="100" rx="16" fill="none" stroke="${esc(fallbackColor)}" stroke-width="4" /><text x="60" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="800" fill="${esc(fallbackColor)}">${esc(fallbackBranch.toUpperCase())}</text><text x="60" y="82" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="${esc(fallbackColor)}">${esc(fallbackGrade.toUpperCase())}</text>` };
+          }
+          let vb = (svgEl.getAttribute("viewBox") || "").trim();
+          const parts = vb.split(/[\s,]+/).map(Number);
+          if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n)) || parts[2] <= 0 || parts[3] <= 0) {
+            const w = parseNumericDimension(svgEl.getAttribute("width")) || 120;
+            const h = parseNumericDimension(svgEl.getAttribute("height")) || 120;
+            vb = `0 0 ${w} ${h}`;
+          }
+          svgEl.removeAttribute("width");
+          svgEl.removeAttribute("height");
+          const serializer = new XMLSerializer();
+          const inner = Array.from(svgEl.childNodes)
+            .map((node) => serializer.serializeToString(node))
+            .join("");
+          return { viewBox: vb, inner };
+        } catch (_) {
+          return { viewBox: "0 0 120 120", inner: `<rect x="10" y="10" width="100" height="100" rx="16" fill="none" stroke="${esc(fallbackColor)}" stroke-width="4" />` };
+        }
+      }
+
+      // Render rank inside a strictly bounded, centered viewport with clamped scale
+      function buildBoundedRankViewport(rawSvg, boxX, boxY, boxW, boxH, monochrome, branch, grade, fallbackColor) {
+        const norm = rawSvg
+          ? normalizeRankSvgPayload(rawSvg, branch, grade, fallbackColor)
+          : {
+              viewBox: "0 0 120 120",
+              inner: `<rect x="10" y="10" width="100" height="100" rx="16" fill="none" stroke="${esc(fallbackColor)}" stroke-width="4" /><text x="60" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="800" fill="${esc(fallbackColor)}">${esc(branch.toUpperCase())}</text><text x="60" y="82" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="${esc(fallbackColor)}">${esc(grade.toUpperCase())}</text>`
+            };
+
+        const [vx, vy, vw, vh] = norm.viewBox.split(/[\s,]+/).map(Number);
+        const safeVw = vw > 0 ? vw : 120;
+        const safeVh = vh > 0 ? vh : 120;
+        const fitScale = Math.min(boxW / safeVw, boxH / safeVh);
+        const clampedScale = Math.max(0.05, Math.min(fitScale, 12));
+        const tx = boxX + (boxW - safeVw * clampedScale) / 2 - vx * clampedScale;
+        const ty = boxY + (boxH - safeVh * clampedScale) / 2 - vy * clampedScale;
+        const clipId = `rankClip_${branch}_${grade}_${boxX}_${boxY}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+        const filterAttr = monochrome ? ' filter="grayscale(1) contrast(1.35)"' : "";
+
+        return `
+          <defs>
+            <clipPath id="${clipId}">
+              <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="8" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#${clipId})"${filterAttr}>
+            <g transform="translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) scale(${clampedScale.toFixed(4)})">
+              ${norm.inner}
+            </g>
+          </g>
+        `;
+      }
+
+      function ingestRankPack() {
+        const pack = window.RANK_SVG;
+        if (!pack || typeof pack !== "object") return;
+        for (const key of ARCHIVE_MANIFEST_KEYS) {
+          const raw = pack[key];
+          if (typeof raw === "string" && raw.includes("<svg") && !rankArchiveCache.has(key)) {
+            rankArchiveCache.set(key, raw);
+          }
+        }
+      }
+
+      async function tryAutoLoadRankSvg() {
+        const key = `${els.branch.value.toLowerCase()}_${els.grade.value}`;
+        if (rankArchiveCache.has(key)) return;
+        ingestRankPack();
+        if (rankArchiveCache.has(key)) {
+          render();
+          return;
+        }
+        try {
+          const res = await fetch(`ranks/${key}.svg`);
+          if (!res.ok) return;
+          const text = await res.text();
+          if (text.includes("<svg")) {
+            rankArchiveCache.set(key, text);
+            render();
+          }
+        } catch (_) {
+          // file:// blocks fetch; Archive.zip upload remains available
+        }
+      }
+
+      function buildStudioSvg() {
+        const format = els.wearFormat.value;
+        const branch = els.branch.value.toLowerCase();
+        const grade = els.grade.value.toLowerCase();
+        const key = `${branch}_${grade}`;
+        const inArchive = ARCHIVE_MANIFEST_SET.has(key);
+        const cachedRank = rankArchiveCache.get(key);
+        const monochrome = els.inkMode.value === "monochrome";
+        const finish = FINISH_PRESETS[els.finish.value] || FINISH_PRESETS["brass-dark"];
+        const fontSize = FONT_SIZES[els.fontSize.value] || 20;
+        const letter = LETTERING_PRESETS[els.lettering.value] || LETTERING_PRESETS.embroidered;
+        const emblem = HISTORIC_EMBLEMS.find((e) => e.id === els.historicEmblem.value) || HISTORIC_EMBLEMS[0];
+
+        let frameMarkup = "";
+        let rankViewport = "";
+
+        if (format === "collar-device") {
+          frameMarkup = `
+            <rect x="${CENTER_X - 240}" y="76" width="480" height="280" rx="26" fill="${finish.panel}" stroke="${finish.border}" stroke-width="4" />
+            <circle cx="${CENTER_X}" cy="216" r="108" fill="${finish.bg}" stroke="${finish.border}" stroke-width="3" />
+          `;
+          rankViewport = buildBoundedRankViewport(
+            cachedRank,
+            CENTER_X - 84,
+            132,
+            168,
+            168,
+            monochrome,
+            branch,
+            grade,
+            finish.border
+          );
+        } else if (format === "shoulder-board") {
+          frameMarkup = `
+            <path d="M ${CENTER_X - 210} 72 L ${CENTER_X + 185} 72 L ${CENTER_X + 225} 216 L ${CENTER_X + 185} 360 L ${CENTER_X - 210} 360 Z" fill="${finish.panel}" stroke="${finish.border}" stroke-width="4.5" />
+            <rect x="${CENTER_X - 188}" y="94" width="352" height="244" rx="10" fill="none" stroke="${finish.border}" stroke-width="2" opacity="0.6" />
+          `;
+          rankViewport = buildBoundedRankViewport(
+            cachedRank,
+            CENTER_X - 96,
+            122,
+            184,
+            188,
+            monochrome,
+            branch,
+            grade,
+            finish.border
+          );
+        } else {
+          frameMarkup = `
+            <path d="M ${CENTER_X - 150} 64 L ${CENTER_X + 150} 64 L ${CENTER_X + 150} 236 Q ${CENTER_X + 150} 348 ${CENTER_X} 382 Q ${CENTER_X - 150} 348 ${CENTER_X - 150} 236 Z" fill="${emblem.bg}" stroke="${finish.border}" stroke-width="5" />
+            <circle cx="${CENTER_X}" cy="122" r="34" fill="${finish.bg}" stroke="${emblem.accent}" stroke-width="3" />
+            <text x="${CENTER_X}" y="129" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="${emblem.accent}">${esc(emblem.code)}</text>
+          `;
+          rankViewport = buildBoundedRankViewport(
+            cachedRank,
+            CENTER_X - 72,
+            174,
+            144,
+            136,
+            monochrome,
+            branch,
+            grade,
+            emblem.accent
+          );
+        }
+
+        const archiveTag = inArchive
+          ? (cachedRank ? "ARCHIVE SVG LOADED" : "IN ARCHIVE.ZIP (135)")
+          : "NOT IN ARCHIVE.ZIP";
+
+        const rawLabel = (els.label.value || "").toUpperCase();
+
+        return `<svg id="studioSvg" xmlns="http://www.w3.org/2000/svg" width="${CANVAS_W}" height="${CANVAS_H}" viewBox="0 0 ${CANVAS_W} ${CANVAS_H}" overflow="hidden">
+          <defs>
+            <clipPath id="safeInnerClip">
+              <rect x="${SAFE_X}" y="${SAFE_Y}" width="${SAFE_W}" height="${SAFE_H}" rx="14" />
+            </clipPath>
+          </defs>
+          <rect width="${CANVAS_W}" height="${CANVAS_H}" fill="${finish.bg}" />
+          <rect x="${SAFE_X}" y="${SAFE_Y}" width="${SAFE_W}" height="${SAFE_H}" rx="14" fill="none" stroke="${finish.border}" stroke-width="2" opacity="0.45" />
+
+          <g id="boundedContentGroup" clip-path="url(#safeInnerClip)">
+            <g id="insigniaFrameGroup">
+              ${frameMarkup}
+              ${rankViewport}
+            </g>
+
+            <g id="inscriptionGroup" transform="translate(${CENTER_X}, 434) scale(${letter.scaleX}, 1)">
+              <text id="inscriptionText" text-anchor="middle" font-family="${letter.family}" font-size="${fontSize}" font-weight="${letter.weight}" letter-spacing="${letter.spacing}" fill="#000000" stroke="#FFFFFF" stroke-width="4" paint-order="stroke fill" stroke-linejoin="round">
+                ${esc(rawLabel)}
+              </text>
+            </g>
+
+            <g id="bannerGroup">
+              <text id="bannerText" x="${CENTER_X}" y="476" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" letter-spacing="1.6" fill="${finish.muted}">
+                ${esc(BRANCH_NAMES[branch] || branch.toUpperCase())} • ${esc(grade.toUpperCase())} • ${esc(archiveTag)}
+              </text>
+            </g>
+          </g>
+        </svg>`;
+      }
+
+      // Clamp any rendered SVG group so its computed bounding box never exceeds the safe frame
+      function clampGroupToBox(svgEl, groupId, targetX, targetY, targetW, targetH) {
+        if (!svgEl || typeof svgEl.getBBox !== "function") return;
+        const g = svgEl.querySelector(`#${groupId}`);
+        if (!g) return;
+        try {
+          const bbox = g.getBBox();
+          if (!bbox || bbox.width <= 0 || bbox.height <= 0) return;
+          const sx = targetW / bbox.width;
+          const sy = targetH / bbox.height;
+          const scale = Math.min(1, sx, sy);
+          const scaledW = bbox.width * scale;
+          const scaledH = bbox.height * scale;
+          const dx = targetX + (targetW - scaledW) / 2 - bbox.x * scale;
+          const dy = targetY + (targetH - scaledH) / 2 - bbox.y * scale;
+          g.setAttribute("transform", `translate(${dx.toFixed(2)}, ${dy.toFixed(2)}) scale(${scale.toFixed(4)})`);
+        } catch (_) {
+          // Ignore if element is not yet laid out
+        }
+      }
+
+      function enforceStrictBounds() {
+        const svgEl = els.preview.querySelector("svg");
+        if (!svgEl) return;
+        clampGroupToBox(svgEl, "insigniaFrameGroup", SAFE_X + 20, SAFE_Y + 8, SAFE_W - 40, 336);
+        clampGroupToBox(svgEl, "inscriptionGroup", SAFE_X + 24, 398, SAFE_W - 48, 52);
+        clampGroupToBox(svgEl, "bannerGroup", SAFE_X + 24, 456, SAFE_W - 48, 34);
+      }
+
+      function getBoundedSvgString() {
+        enforceStrictBounds();
+        const svgEl = els.preview.querySelector("svg");
+        if (!svgEl) return buildStudioSvg();
+        return new XMLSerializer().serializeToString(svgEl);
+      }
+
+      function render() {
+        syncFormatVisibility();
+        els.preview.innerHTML = buildStudioSvg();
+        requestAnimationFrame(enforceStrictBounds);
+
+        const key = `${els.branch.value.toLowerCase()}_${els.grade.value.toLowerCase()}`;
+        const inArchive = ARCHIVE_MANIFEST_SET.has(key);
+        const hasSvg = rankArchiveCache.has(key);
+        els.status.textContent = hasSvg
+          ? `Active: ${key}.svg (loaded from Archive/ranks source • bounded 960×540).`
+          : inArchive
+            ? `Active: ${key}.svg is in the 135-entry Archive.zip manifest. Upload Archive.zip or serve ranks/${key}.svg to embed raw vector.`
+            : `Active: ${key}.svg is not in Archive.zip; showing clean vector fallback.`;
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById("copySvgBtn").addEventListener("click", () => {
+        const svg = getBoundedSvgString();
+        const ta = document.createElement("textarea");
+        ta.value = svg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        els.status.textContent = "Copied bounded SVG markup (960×540) to clipboard.";
+      });
+
+      document.getElementById("downloadSvgBtn").addEventListener("click", () => {
+        const key = `${els.branch.value}_${els.grade.value}`;
+        downloadBlob(new Blob([getBoundedSvgString()], { type: "image/svg+xml" }), `${els.wearFormat.value}-${key}.svg`);
+      });
+
+      document.getElementById("downloadPngBtn").addEventListener("click", () => {
+        const svg = getBoundedSvgString();
+        const scale = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+        const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = CANVAS_W * scale;
+          canvas.height = CANVAS_H * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+          ctx.drawImage(img, 0, 0, CANVAS_W, CANVAS_H);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((png) => {
+            if (png) {
+              const key = `${els.branch.value}_${els.grade.value}`;
+              downloadBlob(png, `${els.wearFormat.value}-${key}.png`);
+            }
+          }, "image/png");
+        };
+        img.src = url;
+      });
+
+      els.archiveZipInput.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file || typeof JSZip === "undefined") return;
+        try {
+          const zip = await JSZip.loadAsync(file);
+          let loaded = 0;
+          for (const [entryName, entry] of Object.entries(zip.files)) {
+            if (entry.dir || !entryName.toLowerCase().endsWith(".svg")) continue;
+            const stem = (entryName.split("/").pop() || "").slice(0, -4).toLowerCase();
+            const content = await entry.async("string");
+            if (content.includes("<svg")) {
+              rankArchiveCache.set(stem, content);
+              loaded++;
+            }
+          }
+          els.status.textContent = `Loaded ${loaded} SVGs from ${file.name} (${ARCHIVE_ZIP_META.entries} manifest entries).`;
+          render();
+        } catch (err) {
+          els.status.textContent = `ZIP load error: ${err && err.message ? err.message : err}`;
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      els.wearFormat.addEventListener("change", () => {
+        populateGrades(els.wearFormat.value, false);
+        tryAutoLoadRankSvg();
+        render();
+      });
+
+      els.branch.addEventListener("change", () => {
+        populateGrades(els.wearFormat.value, true);
+        tryAutoLoadRankSvg();
+        render();
+      });
+
+      [
+        els.grade, els.historicEmblem, els.finish,
+        els.fontSize, els.lettering, els.inkMode, els.label
+      ].forEach((el) => {
+        el.addEventListener("input", () => {
+          tryAutoLoadRankSvg();
+          render();
+        });
+      });
+
+      populateHistoricEmblems();
+      populateGrades(els.wearFormat.value, false);
+      ingestRankPack();
+      tryAutoLoadRankSvg();
+      render();
+    })();
+  </script>
+</body>
+</html>
