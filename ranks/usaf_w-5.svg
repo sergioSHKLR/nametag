@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:ns2="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns5="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 310 910" width="310" height="910"><svg x="16.5725" y="1.65" width="276.855" height="906.7" viewBox="0 0 40 131" preserveAspectRatio="xMidYMid meet" overflow="hidden"><defs id="usaf_w_5_defs4">
+    <linearGradient id="usaf_w_5_linearGradient3227">
+      <stop style="stop-color: rgb(223, 223, 222); stop-opacity: 1;" offset="0" id="usaf_w_5_stop3229" />
+      <stop style="stop-color: rgb(254, 254, 253); stop-opacity: 1;" offset="1" id="usaf_w_5_stop3231" />
+    </linearGradient>
+    <ns1:perspective ns2:type="inkscape:persp3d" ns1:vp_x="0 : 526.18109 : 1" ns1:vp_y="0 : 1000 : 0" ns1:vp_z="744.09448 : 526.18109 : 1" ns1:persp3d-origin="372.04724 : 350.78739 : 1" id="usaf_w_5_perspective10" />
+    <ns1:perspective id="usaf_w_5_perspective2449" ns1:persp3d-origin="372.04724 : 350.78739 : 1" ns1:vp_z="744.09448 : 526.18109 : 1" ns1:vp_y="0 : 1000 : 0" ns1:vp_x="0 : 526.18109 : 1" ns2:type="inkscape:persp3d" />
+    <ns1:perspective id="usaf_w_5_perspective2448" ns1:persp3d-origin="372.04724 : 350.78739 : 1" ns1:vp_z="744.09448 : 526.18109 : 1" ns1:vp_y="0 : 1000 : 0" ns1:vp_x="0 : 526.18109 : 1" ns2:type="inkscape:persp3d" />
+    <ns1:perspective id="usaf_w_5_perspective2450" ns1:persp3d-origin="372.04724 : 350.78739 : 1" ns1:vp_z="744.09448 : 526.18109 : 1" ns1:vp_y="0 : 1000 : 0" ns1:vp_x="0 : 526.18109 : 1" ns2:type="inkscape:persp3d" />
+    <ns1:perspective id="usaf_w_5_perspective3221" ns1:persp3d-origin="372.04724 : 350.78739 : 1" ns1:vp_z="744.09448 : 526.18109 : 1" ns1:vp_y="0 : 1000 : 0" ns1:vp_x="0 : 526.18109 : 1" ns2:type="inkscape:persp3d" />
+    <linearGradient ns1:collect="always" xlink:href="#usaf_w_5_linearGradient3227" id="usaf_w_5_linearGradient3233" x1="39.64957" y1="4.5685844" x2="-13.749449" y2="91.861595" gradientUnits="userSpaceOnUse" />
+  </defs>
+  <ns2:namedview id="usaf_w_5_base" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" gridtolerance="10000" guidetolerance="10" objecttolerance="10" ns1:pageopacity="0.0" ns1:pageshadow="2" ns1:zoom="1.5636991" ns1:cx="86.711887" ns1:cy="119.00617" ns1:document-units="px" ns1:current-layer="layer1" showgrid="false" ns1:window-width="823" ns1:window-height="701" ns1:window-x="0" ns1:window-y="22" />
+  <metadata id="usaf_w_5_metadata7">
+    <rdf:RDF>
+      <ns5:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </ns5:Work>
+    </rdf:RDF>
+  </metadata>
+  <g ns1:label="Layer 1" ns1:groupmode="layer" id="usaf_w_5_layer1">
+    <g id="usaf_w_5_g3235" transform="matrix(1.1070417,0,0,1.0995709,-0.4803407,-0.4741666)">
+      <rect y="0.80762064" x="0.8076278" height="118.38472" width="35.384869" id="usaf_w_5_rect2383" style="fill:url(#usaf_w_5_linearGradient3233);fill-opacity:1;stroke:#585553;stroke-width:0.75;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <rect y="4.782815" x="14.189122" height="110.43433" width="8.6218815" id="usaf_w_5_rect2456" style="fill:#80b3e0;fill-opacity:1;stroke:none;stroke-width:3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    </g>
+  </g>
+</svg></svg>
