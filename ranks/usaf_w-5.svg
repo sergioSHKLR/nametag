@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 373.8657 1000" width="373.8657" height="1000" preserveAspectRatio="xMidYMid meet">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" preserveAspectRatio="xMidYMid meet">
+<svg x="445.400" y="353.957" width="109.200" height="292.085" viewBox="0 0 373.866 1000" preserveAspectRatio="xMidYMid meet" overflow="visible">
 <g transform="scale(1.040863) translate(10.8031 25.3708)">
 <svg xmlns="http://www.w3.org/2000/svg" x="16.5725" y="1.65" width="304.4366" height="906.7" viewBox="0 0 43.985 131" preserveAspectRatio="xMidYMid meet" overflow="hidden"><g id="usaf_w_5_layer1">
     <g id="usaf_w_5_g3235" transform="matrix(1.1070417,0,0,1.0995709,-0.4803407,-0.4741666)">
-      <rect y="0.80762064" x="0.8076278" height="118.38472" width="38.9845" id="usaf_w_5_rect2383" style="fill:#C8CDD3;fill-opacity:1;stroke:#4b515b;stroke-width:0.315;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"/>
-      <g><rect x="0.8076" y="0.8076" width="3.5385" height="118.3847" fill="#FFFFFF" fill-opacity="0.30"/><rect x="36.2537" y="0.8076" width="3.5385" height="118.3847" fill="#181a1f" fill-opacity="0.12"/></g><rect y="4.782815" x="15.989" height="110.43433" width="8.6218815" id="usaf_w_5_rect2456" style="fill:#80b3e0;fill-opacity:1;stroke:none;stroke-width:3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"/>
+      <rect y="0.80762064" x="0.8076278" height="118.38472" width="38.9845" id="usaf_w_5_rect2383" style="fill:#C8CDD3;fill-opacity:1;stroke:#4b515b;stroke-width:1.0785;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"/>
+      <g><rect x="0.8076" y="0.8076" width="3.5385" height="118.3847" fill="#FFFFFF" fill-opacity="0.30"/><rect x="36.2537" y="0.8076" width="3.5385" height="118.3847" fill="#181a1f" fill-opacity="0.12"/></g><rect y="4.782815" x="15.989" height="110.43433" width="8.6218815" id="usaf_w_5_rect2456" style="fill:#80b3e0;fill-opacity:1;stroke:none;stroke-width:10.2710;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"/>
     </g>
   </g>
 </svg>
 </g>
+</svg>
 </svg>

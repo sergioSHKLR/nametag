@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 373.88 1000" width="373.88" height="1000" preserveAspectRatio="xMidYMid meet">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" preserveAspectRatio="xMidYMid meet">
+<svg x="445.398" y="353.958" width="109.204" height="292.083" viewBox="0 0 373.88 1000" preserveAspectRatio="xMidYMid meet" overflow="visible">
 <g transform="scale(1.040863) translate(10.8031 25.3708)">
 <svg xmlns="http://www.w3.org/2000/svg" x="16.5725" y="1.65" width="304.4504" height="906.7" viewBox="0 0 43.987 131" preserveAspectRatio="xMidYMid meet" overflow="hidden"><g transform="matrix(0.198583,0,0,0.198583,-11.9995,112.44)" id="usn_w_4_layer1-4"/>
   <g transform="matrix(0.198583,0,0,0.198583,-209.614,123.869)" id="usn_w_4_g2766-3"/>
@@ -62,7 +63,7 @@
   <g transform="matrix(-0.13913187,0,0,0.13913187,-428.26752,131.15545)" id="usn_w_4_g4544-6"/>
   <g transform="matrix(-0.13913187,0,0,0.13913187,-566.67011,123.19497)" id="usn_w_4_g4546-27"/>
   <g transform="rotate(90,6.208634793758408,-4.005245745182024)" id="usn_w_4_g3589">
-    <rect width="43.1594" height="130.1722869873047" x="-1.789622187614441" y="10.62773704528809" transform="rotate(-90)" id="usn_w_4_rect2383-4" style="fill:#C8CDD3;fill-opacity:1;stroke:#4b515b;stroke-width:0.347;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"/>
+    <rect width="43.1594" height="130.1722869873047" x="-1.789622187614441" y="10.62773704528809" transform="rotate(-90)" id="usn_w_4_rect2383-4" style="fill:#C8CDD3;fill-opacity:1;stroke:#4b515b;stroke-width:1.1880;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"/>
     <g transform="rotate(-90)"><rect x="-1.7896" y="10.6277" width="3.9172" height="130.1723" fill="#FFFFFF" fill-opacity="0.30"/><rect x="37.4526" y="10.6277" width="3.9172" height="130.1723" fill="#181a1f" fill-opacity="0.12"/></g><rect width="30.4068489074707" height="26.19034767150879" x="4.5867" y="14.31845664978027" transform="rotate(-90)" id="usn_w_4_rect2456-9" style="fill:#00458e;fill-opacity:1;stroke:none"/>
     <rect width="30.4068489074707" height="26.19034767150879" x="4.5867" y="61.93842315673828" transform="rotate(-90)" id="usn_w_4_rect3059-5" style="fill:#00458e;fill-opacity:1;stroke:none"/>
     <rect width="30.4068489074707" height="26.19034767150879" x="4.5867" y="109.3316268920898" transform="rotate(-90)" id="usn_w_4_rect3061-7" style="fill:#00458e;fill-opacity:1;stroke:none"/>
@@ -87,4 +88,5 @@
   <g transform="matrix(-0.13913187,0,0,0.13913187,-42.07746,23.10320000000001)" id="usn_w_4_g4546-1"/>
 </svg>
 </g>
+</svg>
 </svg>
