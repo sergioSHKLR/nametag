@@ -209,7 +209,7 @@
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             U.S. Armed Forces Rank Insignia Matrix
-            <span id="ranksVer" class="ml-1.5 align-middle inline-block rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">v.1h 12/26</span>
+            <span id="ranksVer" class="ml-1.5 align-middle inline-block rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">v.1i 12/26</span>
           </h1>
           <p class="text-xs text-slate-600 dark:text-slate-400">
             All 6 branches • Enlisted (E-1–E-9), Warrant (W-1–W-5), Officer (O-1–O-11) • 140 devices from the ranks/ folder
@@ -270,8 +270,8 @@
             <button data-orient="vertical" type="button" aria-pressed="true" class="pivot-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" title="Branches as columns; seniority increases downward (E-1 ↓ 5-Star)">Vertical (↓)</button>
           </div>
 
-          <!-- Color / Mono single toggle button (appearance only; SVG source and downloads stay unchanged) -->
-          <button id="monoToggleBtn" type="button" role="switch" aria-checked="false" title="Toggle Color / Mono display (appearance only, never alters SVG files)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-xs cursor-pointer transition-colors">
+          <!-- Color / Mono single toggle button (Mono = thermal-label pure B&W; source files stay unchanged) -->
+          <button id="monoToggleBtn" type="button" role="switch" aria-checked="false" title="Toggle Color / Thermal-label Mono (Mono: pure black-on-white for mono label printers; downloads and name tag use the Mono version)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-xs cursor-pointer transition-colors">
             <span id="monoToggleDot" class="inline-block w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-sky-500 via-amber-400 to-rose-500 border border-slate-300 dark:border-slate-600"></span>
             <span id="monoToggleLabel">Color</span>
           </button>
@@ -675,11 +675,352 @@
       // Mono is a display-only appearance (CSS grayscale on rendered devices). The SVG
       // source, modal markup, downloads and exports always keep the original artwork.
       function getEffectiveModeForCache(cached) {
-        if (cached && (cached.cellModeOverride === 'monochrome')) return 'monochrome';
-        return 'raw';
+        if (cached && cached.cellModeOverride === 'monochrome') return 'monochrome';
+        if (cached && cached.cellModeOverride === 'raw') return 'raw';
+        return state.normMode === 'monochrome' ? 'monochrome' : 'raw';
       }
       function applyDisplayMode() {
-        document.documentElement.classList.toggle('mono-view', state.normMode === 'monochrome');
+        // Thermal Mono swaps in transformed pure B&W SVGs; no CSS grayscale (it would dither on label printers).
+        document.documentElement.classList.remove('mono-view');
+      }
+
+
+      // ==== Thermal-label Mono ====
+      // Thermal-label Monochrome transform (pure JS, DOMParser + XMLSerializer).
+            // Pure #000 on #FFF, patch backings dropped, white separation halos on overlaps.
+            // Gold collar devices = solid black; silver = white fill with black outline.
+      function toThermalMonoSvg(svgText, filename) {
+        const SVGNS = 'http://www.w3.org/2000/svg';
+        const name = String(filename || '').split('/').pop().toLowerCase();
+        const m = name.match(/^([a-z]+)_([ewo])-(\d+)/);
+        const branch = m ? m[1] : '';
+        const kind = m ? m[2] : '';
+        const grade = m ? parseInt(m[3], 10) : 0;
+      
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(svgText, 'image/svg+xml');
+        const svgEl = doc.documentElement;
+        if (!svgEl || svgEl.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return svgText;
+      
+        // ---- stylesheet class rules (simple .class selectors) ----
+        const classRules = {};
+        Array.from(doc.querySelectorAll('style')).forEach(st => {
+          const css = (st.textContent || '').replace(/\/\*[\s\S]*?\*\//g, '');
+          const re = /([^{}]+)\{([^{}]*)\}/g;
+          let mm;
+          while ((mm = re.exec(css))) {
+            const decls = {};
+            mm[2].split(';').forEach(p => {
+              const i = p.indexOf(':');
+              if (i > -1) decls[p.slice(0, i).trim().toLowerCase()] = p.slice(i + 1).trim();
+            });
+            mm[1].split(',').forEach(sel => {
+              sel = sel.trim();
+              if (/^\.[\w-]+$/.test(sel)) {
+                const c = sel.slice(1);
+                classRules[c] = Object.assign(classRules[c] || {}, decls);
+              }
+            });
+          }
+        });
+      
+        const PROPS = ['fill', 'stroke', 'stroke-width', 'display', 'fill-opacity', 'stroke-opacity', 'opacity', 'visibility'];
+        function ownProp(el, prop) {
+          const style = el.getAttribute('style');
+          if (style) {
+            let found;
+            style.split(';').forEach(p => {
+              const i = p.indexOf(':');
+              if (i > -1 && p.slice(0, i).trim().toLowerCase() === prop) found = p.slice(i + 1).trim();
+            });
+            if (found !== undefined) return found;
+          }
+          const cls = el.getAttribute('class');
+          if (cls) {
+            let found;
+            cls.split(/\s+/).forEach(c => { if (classRules[c] && classRules[c][prop] !== undefined) found = classRules[c][prop]; });
+            if (found !== undefined) return found;
+          }
+          if (el.hasAttribute(prop)) return el.getAttribute(prop);
+          return undefined;
+        }
+        function computed(el, prop, dflt) {
+          let e = el;
+          while (e && e.nodeType === 1) {
+            const v = ownProp(e, prop);
+            if (v !== undefined && v !== 'inherit') return v;
+            e = e.parentNode;
+          }
+          return dflt;
+        }
+        function isHidden(el) {
+          let e = el;
+          while (e && e.nodeType === 1) {
+            if ((ownProp(e, 'display') || '').toLowerCase() === 'none') return true;
+            if ((ownProp(e, 'visibility') || '').toLowerCase() === 'hidden') return true;
+            e = e.parentNode;
+          }
+          return false;
+        }
+        function setProp(el, prop, value) {
+          // Inline style wins over <style> class rules and presentation attributes.
+          el.setAttribute(prop, value);
+          const style = el.getAttribute('style') || '';
+          const kept = style.split(';').filter(p => {
+            const i = p.indexOf(':');
+            return i < 0 ? p.trim() !== '' : p.slice(0, i).trim().toLowerCase() !== prop;
+          }).map(s => s.trim()).filter(Boolean);
+          kept.push(prop + ':' + value);
+          el.setAttribute('style', kept.join(';'));
+        }
+        const norm = c => (c || '').trim().toLowerCase();
+        const isNone = c => { c = norm(c); return c === 'none' || c === 'transparent' || c === ''; };
+      
+        // cumulative transform scale (approx, for stroke widths)
+        function parseScale(tr) {
+          if (!tr) return 1;
+          let s = 1;
+          const re = /(matrix|scale)\s*\(([^)]*)\)/g;
+          let mm;
+          while ((mm = re.exec(tr))) {
+            const a = mm[2].split(/[\s,]+/).filter(Boolean).map(Number);
+            if (mm[1] === 'scale') s *= Math.abs(a[0]) * (a.length > 1 ? Math.abs(a[1]) : Math.abs(a[0])) ** 0; // use geometric mean below
+            if (mm[1] === 'scale') { const sx = Math.abs(a[0]); const sy = a.length > 1 ? Math.abs(a[1]) : sx; s = s / Math.abs(a[0]) * Math.sqrt(sx * sy); }
+            else { const det = Math.abs(a[0] * a[3] - a[1] * a[2]); s *= Math.sqrt(det || 1); }
+          }
+          return s;
+        }
+        function cumScale(el) {
+          let s = 1, e = el;
+          while (e && e.nodeType === 1) {
+            s *= parseScale(e.getAttribute('transform'));
+            if (e !== svgEl && e.nodeName.toLowerCase() === 'svg') {
+              // nested <svg>: viewport / viewBox scale
+              const vb = (e.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+              const w = parseFloat(e.getAttribute('width')), h = parseFloat(e.getAttribute('height'));
+              if (vb.length === 4 && vb[2] > 0 && vb[3] > 0 && w > 0 && h > 0) s *= Math.sqrt((w / vb[2]) * (h / vb[3]));
+            }
+            e = e.parentNode;
+          }
+          return s;
+        }
+        function vbSize() {
+          const vb = (svgEl.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+          if (vb.length === 4 && vb[2] > 0) return Math.max(vb[2], vb[3]);
+          return 1000;
+        }
+      
+        const SHAPES = 'path,rect,circle,ellipse,polygon,polyline,line';
+        const all = Array.from(svgEl.querySelectorAll(SHAPES)).filter(el => !el.closest('defs, clipPath, mask, marker, pattern, symbol'));
+        const info = new Map();
+        all.forEach(el => info.set(el, {
+          fill: norm(computed(el, 'fill', '#000000')),
+          stroke: norm(computed(el, 'stroke', 'none')),
+          sw: parseFloat(computed(el, 'stroke-width', '1')) || 0,
+          hidden: isHidden(el),
+          fop: parseFloat(computed(el, 'fill-opacity', '1')),
+        }));
+      
+        const hide = el => { el.setAttribute('display', 'none'); };
+        const fillBlack = el => { setProp(el, 'fill', '#000000'); setProp(el, 'fill-opacity', '1'); };
+        const fillWhite = el => { setProp(el, 'fill', '#ffffff'); setProp(el, 'fill-opacity', '1'); };
+        const noStroke = el => { setProp(el, 'stroke', 'none'); };
+        const visible = all.filter(el => !info.get(el).hidden);
+      
+        function halo(el, userWidth) {
+          setProp(el, 'stroke', '#ffffff');
+          setProp(el, 'stroke-width', String(userWidth));
+          el.setAttribute('stroke-linejoin', 'round');
+          el.setAttribute('stroke-linecap', 'round');
+          el.setAttribute('paint-order', 'stroke fill');
+        }
+      
+        if (kind === 'e') {
+          if (branch === 'ussf') {
+            const deltaParts = [];
+            visible.forEach(el => {
+              const f = info.get(el).fill, s = info.get(el).stroke;
+              const tag = el.nodeName.toLowerCase();
+              if (tag === 'polygon' && (f === '#4b515b' || f === '#00002c')) { hide(el); return; }      // hex backing
+              if (tag === 'polygon' && f === 'none' && s === '#181a1f') { hide(el); return; }            // hex outline
+              if (f === '#002639' || f === '#c8cdd3' || (tag === 'polygon' && ['#ffffff', '#dee1e8', '#eaedf4'].includes(f))) {
+                fillBlack(el); noStroke(el); deltaParts.push(el); return;                                 // delta body + facets
+              }
+              if (f === 'none' && s === '#00002c') { hide(el); return; }                                 // delta dark outline
+              if (f === '#ffffff') { fillBlack(el); noStroke(el); return; }                              // stripes, chevrons, arcs, star
+              if (f === 'none' && (s === '#e1e4ed' || s === '#eceef8')) { hide(el); return; }            // light outlines of stripes
+              if (f === 'none' && s === '#4b515b') { hide(el); return; }
+              if (f === 'none' && s === '#181a1f') { hide(el); return; }                                 // outlines of devices
+              // fallback
+              if (!isNone(f)) fillBlack(el);
+              if (!isNone(s)) noStroke(el);
+            });
+            // white separation halo around the delta where it overlaps stripes / chevrons
+            const base = deltaParts.find(el => info.get(el).fill === '#c8cdd3') || deltaParts[0];
+            if (base && grade >= 2) {
+              const w = (vbSize() * 0.028) / cumScale(base);
+              halo(base, w.toFixed(3));
+            }
+          } else if (branch === 'usaf') {
+            const starParts = [];
+            visible.forEach(el => {
+              const f = info.get(el).fill, s = info.get(el).stroke;
+              const tag = el.nodeName.toLowerCase();
+              if (f === '#163759' && tag === 'path') { hide(el); return; }                  // patch backing
+              if (f === '#163759' && tag === 'ellipse') { fillWhite(el); setProp(el, 'stroke', '#000000'); setProp(el, 'stroke-width', ((vbSize() * 0.014) / cumScale(el)).toFixed(3)); setProp(el, 'stroke-opacity', '1'); starParts.push({ el, kind: 'disc' }); return; }
+              if (f === '#163759' && tag === 'circle') { fillBlack(el); noStroke(el); starParts.push({ el, kind: 'dot' }); return; }
+              if (f === '#ffffff') { fillBlack(el); noStroke(el); if (tag === 'path' && (el.getAttribute('d') || '').length < 200 && starParts.length === 0) starParts.push({ el, kind: 'star' }); return; }
+              if (f === 'none' && s === '#e6e6e6') { noStroke(el); starParts.push({ el, kind: tag === 'circle' ? 'ringline' : 'starline' }); return; }
+              if (!isNone(f)) fillBlack(el);
+              if (!isNone(s)) noStroke(el);
+            });
+          } else if (branch === 'usa') {
+            visible.forEach(el => {
+              const f = info.get(el).fill;
+              if (f === '#1a374f') { hide(el); return; }
+              if (!isNone(f)) fillBlack(el);
+              noStroke(el);
+            });
+          } else if (branch === 'usmc') {
+            visible.forEach(el => {
+              const f = info.get(el).fill, s = info.get(el).stroke;
+              if (f === '#d40000') { hide(el); return; }
+              if (f === '#f6d140') { fillBlack(el); setProp(el, 'stroke', '#000000'); return; }
+              if (f === 'none' && s === '#f6d140') { setProp(el, 'stroke', '#000000'); return; }
+              if (!isNone(f)) fillBlack(el);
+              if (!isNone(s)) setProp(el, 'stroke', '#000000');
+            });
+          } else if (branch === 'usn' || branch === 'uscg') {
+            visible.forEach(el => {
+              const f = info.get(el).fill, s = info.get(el).stroke;
+              if (!isNone(f)) fillBlack(el);
+              if (!isNone(s)) {
+                if (s === '#ffffff') setProp(el, 'stroke', '#ffffff');       // white feather cuts on navy crow
+                else if (f === 'none') noStroke(el);
+                else setProp(el, 'stroke', '#ffffff');                      // gray linework -> white cuts
+              }
+            });
+            // keep patch-back hidden
+            Array.from(svgEl.querySelectorAll('[id="patch-back"]')).forEach(g => g.setAttribute('display', 'none'));
+          }
+        }
+      
+      
+        // ---------- Warrant & Officer collar devices: gold = solid black, silver = white + black outline ----------
+        if (kind === 'w' || kind === 'o') {
+          const isGold = kind === 'o' ? (grade === 1 || grade === 4) : (grade === 1 || grade === 2);
+          const localW = (el, frac) => (vbSize() * frac) / cumScale(el);
+          const outlineBlack = (el, frac) => {
+            setProp(el, 'stroke', '#000000');
+            setProp(el, 'stroke-width', localW(el, frac).toFixed(3));
+            el.setAttribute('stroke-linejoin', 'round');
+            setProp(el, 'stroke-opacity', '1');
+          };
+          if (kind === 'w') {
+            visible.forEach(el => {
+              const f = info.get(el).fill, s = info.get(el).stroke, fop = info.get(el).fop;
+              if (fop < 0.9) { hide(el); return; }                       // bevel highlight / shade strips
+              if (isNone(f) && isNone(s)) return;                         // empty placeholder rects
+              if (['#c8cdd3', '#c9a449'].includes(f)) {                   // bar body
+                if (isGold) { fillBlack(el); noStroke(el); }
+                else { fillWhite(el); outlineBlack(el, 0.0045); }
+                return;
+              }
+              if (['#c90', '#cc9900', '#666666', '#666'].includes(f)) {   // USCG outer border rect
+                fillBlack(el); noStroke(el);
+                return;
+              }
+              if (!isNone(f)) {                                          // enamel squares / stripe
+                if (isGold) { fillWhite(el); noStroke(el); }
+                else { fillBlack(el); noStroke(el); }
+              }
+            });
+          } else if (grade === 1 || grade === 2 || grade === 3) {
+            visible.forEach(el => {
+              const f = info.get(el).fill;
+              if (grade === 1) {
+                if (!isNone(f)) fillBlack(el);
+                setProp(el, 'stroke', '#000000');
+                setProp(el, 'stroke-width', localW(el, 0.0025).toFixed(3));
+                el.setAttribute('stroke-linejoin', 'round');
+              } else {
+                if (el.nodeName.toLowerCase() === 'rect') { fillWhite(el); outlineBlack(el, 0.004); return; }
+                if (['#c8cdd3', '#e2e6eb', '#9da4ae'].includes(f)) { fillWhite(el); noStroke(el); return; }
+                if (!isNone(f)) { fillBlack(el); noStroke(el); }
+              }
+            });
+          } else if (grade === 4 || grade === 5) {
+            visible.forEach(el => {
+              const f = info.get(el).fill;
+              noStroke(el);
+              if (f === '#181a1f') {
+                fillBlack(el);
+                if (grade === 5) { outlineBlack(el, 0.004); el.parentNode.appendChild(el); }
+                return;
+              }              // silhouette / outline base
+              if (grade === 4) {
+                // Gold oak leaf: solid black with crisp white facet ridge lines
+                fillBlack(el);
+                setProp(el, 'stroke', '#ffffff');
+                setProp(el, 'stroke-width', localW(el, 0.003).toFixed(3));
+                el.setAttribute('stroke-linejoin', 'round');
+                setProp(el, 'stroke-opacity', '1');
+                return;
+              }
+              // Silver oak leaf: white fill with crisp black facet ridge lines
+              fillWhite(el);
+              outlineBlack(el, 0.003);
+            });
+          } else if (grade === 6) {
+            visible.forEach(el => {
+              const f = info.get(el).fill, s = info.get(el).stroke;
+              if (!isNone(f)) {
+                if (f === '#4b515b') fillBlack(el);
+                else fillWhite(el);
+              }
+              if (!isNone(s)) setProp(el, 'stroke', '#000000');
+            });
+          } else {
+            visible.forEach(el => {
+              const f = info.get(el).fill, s = info.get(el).stroke, fop = info.get(el).fop;
+              if (fop < 0.9) {
+                // Keep star facet triangles as crisp black ridge lines
+                setProp(el, 'fill', 'none');
+                outlineBlack(el, 0.0026);
+                return;
+              }
+              if (f === '#c8cdd3') { fillWhite(el); outlineBlack(el, 0.004); return; }
+              if (f === 'none' && !isNone(s)) { outlineBlack(el, 0.004); return; }
+              if (!isNone(f)) fillWhite(el);
+            });
+          }
+        }
+      
+        svgEl.setAttribute('data-thermal-mono', '1');
+        return new XMLSerializer().serializeToString(svgEl);
+      }
+      
+
+      // Cached thermal-label version of a cell's SVG (computed once per cached source).
+      function thermalSvgForCache(cached, branchId, gradeId) {
+        if (!cached) return '';
+        if (cached.thermalSvg && cached.thermalSrc === cached.rawSvg) return cached.thermalSvg;
+        const fname = (cached.localFileName && /^[a-z]+_[ewo]-\d+\.svg$/i.test(cached.localFileName))
+          ? cached.localFileName
+          : `${branchId}_${gradeId}.svg`;
+        let out;
+        try { out = toThermalMonoSvg(cached.rawSvg, fname); } catch (e) { out = cached.rawSvg; }
+        cached.thermalSvg = out;
+        cached.thermalSrc = cached.rawSvg;
+        cached.thermalUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(out);
+        return out;
+      }
+      function thermalUriForCache(cached, branchId, gradeId) {
+        thermalSvgForCache(cached, branchId, gradeId);
+        return cached.thermalUri;
+      }
+      function thermalImgMarkup(cached, branchId, gradeId, alt) {
+        return `<img class="rank-device" src="${thermalUriForCache(cached, branchId, gradeId)}" alt="${escapeHtml(alt)}" draggable="false" />`;
       }
 
       // Convert colors to high-contrast monochrome without adding or altering strokes
@@ -807,7 +1148,7 @@
           }
           const mode = getEffectiveModeForCache(cached);
           if (mode === 'monochrome') {
-            return svgImgMarkup(normalizeSvgMarkup(cached.rawSvg, null, true), alt);
+            return thermalImgMarkup(cached, branch.id, grade.id, alt);
           }
           return svgImgMarkup(cached.rawSvg, alt);
         }
@@ -1311,17 +1652,19 @@
               ? '<span class="text-xs font-mono text-slate-400">No insignia at this grade</span>'
               : svgImgMarkup(cached.rawSvg, `${branch.shortName} ${grade.code}`);
             codeEl.value = cached.rawSvg;
-            modeLabel.textContent = state.normMode === 'monochrome' ? 'COLOR SVG (MONO VIEW)' : 'COLOR SVG';
+            modeLabel.textContent = 'COLOR SVG';
             if (statusEl) {
               statusEl.textContent = `Showing ${cached.localFileName || cached.sourceUrl} as stored, at its natural aspect ratio.`;
             }
           } else {
-            const processed = normalizeSvgMarkup(cached.rawSvg, null, true);
-            previewEl.innerHTML = svgImgMarkup(processed, `${branch.shortName} ${grade.code}`);
+            const processed = thermalSvgForCache(cached, branchId, gradeId);
+            previewEl.innerHTML = isBlankSvg(cached.rawSvg)
+              ? '<span class="text-xs font-mono text-slate-400">No insignia at this grade</span>'
+              : thermalImgMarkup(cached, branchId, gradeId, `${branch.shortName} ${grade.code}`);
             codeEl.value = processed;
-            modeLabel.textContent = 'MONOCHROME (B&W)';
+            modeLabel.textContent = 'THERMAL MONO (B&W)';
             if (statusEl) {
-              statusEl.textContent = 'Monochrome active: light background tones mapped to #ffffff and dark insignia features to #000000 with original stroke weights preserved.';
+              statusEl.textContent = 'Thermal-label Mono: pure #000000 on #ffffff, patch backings dropped, white separation halos on overlapping elements. Download, copy and name-tag use this version.';
             }
           }
         } else {
@@ -1364,7 +1707,7 @@
           if (mode === 'raw') {
             return cached.rawSvg;
           }
-          return normalizeSvgMarkup(cached.rawSvg, null, mode === 'monochrome');
+          return thermalSvgForCache(cached, branchId, gradeId);
         }
         return buildFallbackNormalizedSvg(branch, grade, rank);
       }
@@ -1701,7 +2044,14 @@
           return;
         }
         try {
-          const prepared = prepareRawLocalSvg(rawCode);
+          let prepared = prepareRawLocalSvg(rawCode);
+          if (modeOverride === 'monochrome') {
+            const prev = normalizedSvgCache.get(`${branchId}:${gradeId}`);
+            let srcText = prepared.rawSvg;
+            if (/data-thermal-mono/.test(srcText) && prev && prev.rawSvg && !/data-thermal-mono/.test(prev.rawSvg)) srcText = prev.rawSvg;
+            const fname = (prev && prev.localFileName && /^[a-z]+_[ewo]-\d+\.svg$/i.test(prev.localFileName)) ? prev.localFileName : `${branchId}_${gradeId}.svg`;
+            prepared = prepareRawLocalSvg(/data-thermal-mono/.test(srcText) ? srcText : toThermalMonoSvg(srcText, fname));
+          }
           normalizedSvgCache.set(`${branchId}:${gradeId}`, {
             rawSvg: prepared.rawSvg,
             rawDisplayMarkup: prepared.displayMarkup,

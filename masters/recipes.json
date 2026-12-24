@@ -1,0 +1,809 @@
+{
+ "uscg_enlisted": {
+  "master": "uscg_enlisted_master.svg",
+  "toggle": [
+   "rocker",
+   "chev-1",
+   "chev-2",
+   "chev-3",
+   "star-center",
+   "star-left",
+   "star-right"
+  ],
+  "ranks": {
+   "e-4": {
+    "on": [
+     "eagle",
+     "uscg-shield",
+     "chev-1"
+    ],
+    "color": {
+     "chev*": "#C8102E"
+    }
+   },
+   "e-5": {
+    "on": [
+     "eagle",
+     "uscg-shield",
+     "chev-1",
+     "chev-2"
+    ],
+    "color": {
+     "chev*": "#C8102E"
+    }
+   },
+   "e-6": {
+    "on": [
+     "eagle",
+     "uscg-shield",
+     "chev-1",
+     "chev-2",
+     "chev-3"
+    ],
+    "color": {
+     "chev*": "#C8102E"
+    }
+   },
+   "e-7": {
+    "on": [
+     "eagle",
+     "uscg-shield",
+     "rocker",
+     "chev-1",
+     "chev-2",
+     "chev-3"
+    ],
+    "color": {
+     "chev*": "#C9A449",
+     "rocker": "#C9A449"
+    }
+   },
+   "e-8": {
+    "on": [
+     "eagle",
+     "uscg-shield",
+     "rocker",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "star-center"
+    ],
+    "color": {
+     "chev*": "#C9A449",
+     "rocker": "#C9A449",
+     "star*": "#C9A449"
+    }
+   },
+   "e-9": {
+    "on": [
+     "eagle",
+     "uscg-shield",
+     "rocker",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "star-left",
+     "star-right"
+    ],
+    "color": {
+     "chev*": "#C9A449",
+     "rocker": "#C9A449",
+     "star*": "#C9A449"
+    }
+   }
+  }
+ },
+ "sea_stripes": {
+  "master": "sea_stripes_master.svg",
+  "toggle": [
+   "stripe-1",
+   "stripe-2",
+   "stripe-3"
+  ],
+  "ranks": {
+   "usn_e-2": {
+    "on": [
+     "stripe-2",
+     "stripe-3"
+    ]
+   },
+   "usn_e-3": {
+    "on": [
+     "stripe-1",
+     "stripe-2",
+     "stripe-3"
+    ]
+   },
+   "uscg_e-2": {
+    "on": [
+     "stripe-2",
+     "stripe-3"
+    ]
+   },
+   "uscg_e-3": {
+    "on": [
+     "stripe-1",
+     "stripe-2",
+     "stripe-3"
+    ]
+   }
+  }
+ },
+ "usa_enlisted": {
+  "master": "usa_enlisted_master.svg",
+  "toggle": [
+   "backing-e2",
+   "backing-e3",
+   "backing-e4",
+   "backing-e5",
+   "backing-e6",
+   "backing-e7",
+   "backing-e8",
+   "backing-e9",
+   "chev-1",
+   "chev-2",
+   "chev-3",
+   "chev-rocker-e3",
+   "rocker-1",
+   "rocker-2",
+   "rocker-3",
+   "device-star"
+  ],
+  "mono_hidden": [
+   "backing-e2",
+   "backing-e3",
+   "backing-e4",
+   "backing-e5",
+   "backing-e6",
+   "backing-e7",
+   "backing-e8",
+   "backing-e9"
+  ],
+  "ranks": {
+   "e-2": {
+    "on": [
+     "backing-e2",
+     "chev-1"
+    ]
+   },
+   "e-3": {
+    "on": [
+     "backing-e3",
+     "chev-rocker-e3"
+    ]
+   },
+   "e-4": {
+    "on": [
+     "backing-e4",
+     "chev-1",
+     "chev-2"
+    ]
+   },
+   "e-5": {
+    "on": [
+     "backing-e5",
+     "chev-1",
+     "chev-2",
+     "chev-3"
+    ]
+   },
+   "e-6": {
+    "on": [
+     "backing-e6",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "rocker-1"
+    ]
+   },
+   "e-7": {
+    "on": [
+     "backing-e7",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "rocker-1",
+     "rocker-2"
+    ]
+   },
+   "e-8": {
+    "on": [
+     "backing-e8",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "rocker-1",
+     "rocker-2",
+     "rocker-3"
+    ]
+   },
+   "e-9": {
+    "on": [
+     "backing-e9",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "rocker-1",
+     "rocker-2",
+     "rocker-3",
+     "device-star"
+    ]
+   }
+  }
+ },
+ "usmc_enlisted": {
+  "master": "usmc_enlisted_master.svg",
+  "toggle": [
+   "backing-e2",
+   "backing-e3",
+   "backing-e4",
+   "backing-e5",
+   "backing-e6",
+   "backing-e7",
+   "backing-e8",
+   "backing-e9",
+   "chev-1",
+   "chev-2",
+   "chev-3",
+   "rocker-1",
+   "rocker-2",
+   "rocker-3",
+   "rocker-4",
+   "rifles",
+   "device-burst"
+  ],
+  "mono_hidden": [
+   "backing-e2",
+   "backing-e3",
+   "backing-e4",
+   "backing-e5",
+   "backing-e6",
+   "backing-e7",
+   "backing-e8",
+   "backing-e9"
+  ],
+  "ranks": {
+   "e-2": {
+    "on": [
+     "backing-e2",
+     "chev-1"
+    ],
+    "transforms": {
+     "backing-e2": "translate(0.000 198.266)",
+     "chev-1": "translate(0.000 198.266)"
+    }
+   },
+   "e-3": {
+    "on": [
+     "backing-e3",
+     "chev-1",
+     "rifles"
+    ],
+    "transforms": {
+     "backing-e3": "translate(0.000 198.266)",
+     "chev-1": "translate(0.000 198.266)"
+    }
+   },
+   "e-4": {
+    "on": [
+     "backing-e4",
+     "chev-1",
+     "chev-2",
+     "rifles"
+    ],
+    "transforms": {
+     "backing-e4": "translate(0.000 97.792)",
+     "chev-1": "translate(0.000 97.792)",
+     "chev-2": "translate(0.000 97.792)"
+    }
+   },
+   "e-5": {
+    "on": [
+     "backing-e5",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "rifles"
+    ]
+   },
+   "e-6": {
+    "on": [
+     "backing-e6",
+     "chev-1",
+     "chev-2",
+     "rocker-1",
+     "rifles"
+    ]
+   },
+   "e-7": {
+    "on": [
+     "backing-e7",
+     "chev-1",
+     "chev-2",
+     "rocker-1",
+     "rocker-2",
+     "rifles"
+    ]
+   },
+   "e-8": {
+    "on": [
+     "backing-e8",
+     "chev-1",
+     "chev-2",
+     "rocker-1",
+     "rocker-2",
+     "rocker-3",
+     "rifles"
+    ]
+   },
+   "e-9": {
+    "on": [
+     "backing-e9",
+     "chev-1",
+     "chev-2",
+     "rocker-1",
+     "rocker-2",
+     "rocker-3",
+     "rocker-4",
+     "device-burst"
+    ]
+   }
+  },
+  "fixed_center": [
+   "rifles",
+   "device-burst"
+  ],
+  "junior_shift_down": {
+   "e-2": 198.266,
+   "e-3": 198.266,
+   "e-4": 97.792,
+   "e-5": 0.0
+  }
+ },
+ "usaf_enlisted": {
+  "master": "usaf_enlisted_master.svg",
+  "toggle": [
+   "backing-e2",
+   "backing-e3",
+   "backing-e4",
+   "backing-e5",
+   "backing-e6",
+   "backing-e7",
+   "backing-e8",
+   "backing-e9",
+   "lower-1",
+   "lower-2",
+   "lower-3",
+   "lower-4",
+   "lower-5",
+   "lower-6",
+   "upper-1",
+   "upper-2",
+   "star-circle",
+   "star"
+  ],
+  "mono_hidden": [
+   "backing-e2",
+   "backing-e3",
+   "backing-e4",
+   "backing-e5",
+   "backing-e6",
+   "backing-e7",
+   "backing-e8",
+   "backing-e9"
+  ],
+  "ranks": {
+   "e-2": {
+    "on": [
+     "backing-e2",
+     "lower-3",
+     "star-circle",
+     "star"
+    ]
+   },
+   "e-3": {
+    "on": [
+     "backing-e3",
+     "lower-2",
+     "lower-3",
+     "star-circle",
+     "star"
+    ]
+   },
+   "e-4": {
+    "on": [
+     "backing-e4",
+     "lower-1",
+     "lower-2",
+     "lower-3",
+     "star-circle",
+     "star"
+    ]
+   },
+   "e-5": {
+    "on": [
+     "backing-e5",
+     "lower-1",
+     "lower-2",
+     "lower-3",
+     "lower-4",
+     "star-circle",
+     "star"
+    ]
+   },
+   "e-6": {
+    "on": [
+     "backing-e6",
+     "lower-1",
+     "lower-2",
+     "lower-3",
+     "lower-4",
+     "lower-5",
+     "star-circle",
+     "star"
+    ]
+   },
+   "e-7": {
+    "on": [
+     "backing-e7",
+     "lower-1",
+     "lower-2",
+     "lower-3",
+     "lower-4",
+     "lower-5",
+     "lower-6",
+     "star-circle",
+     "star"
+    ]
+   },
+   "e-8": {
+    "on": [
+     "backing-e8",
+     "lower-1",
+     "lower-2",
+     "lower-3",
+     "lower-4",
+     "lower-5",
+     "lower-6",
+     "upper-1",
+     "star-circle",
+     "star"
+    ]
+   },
+   "e-9": {
+    "on": [
+     "backing-e9",
+     "lower-1",
+     "lower-2",
+     "lower-3",
+     "lower-4",
+     "lower-5",
+     "lower-6",
+     "upper-1",
+     "upper-2",
+     "star-circle",
+     "star"
+    ]
+   }
+  }
+ },
+ "ussf_enlisted": {
+  "master": "ussf_enlisted_master.svg",
+  "toggle": [
+   "hex-e1-4",
+   "hex-e5",
+   "hex-e6",
+   "hex-e7-8",
+   "hex-e9",
+   "hstripe-1",
+   "hstripe-2",
+   "hstripe-3",
+   "chev-1",
+   "chev-2",
+   "chev-3",
+   "chev-4",
+   "upper-1",
+   "upper-2",
+   "upper-3",
+   "globe",
+   "delta",
+   "globe-orbit"
+  ],
+  "mono_hidden": [
+   "hex-e1-4",
+   "hex-e5",
+   "hex-e6",
+   "hex-e7-8",
+   "hex-e9"
+  ],
+  "ranks": {
+   "e-1": {
+    "on": [
+     "hex-e1-4",
+     "delta"
+    ],
+    "transforms": {
+     "delta": "translate(-0.088 127.569)"
+    }
+   },
+   "e-2": {
+    "on": [
+     "hex-e1-4",
+     "delta",
+     "hstripe-2"
+    ],
+    "transforms": {
+     "delta": "translate(-0.088 127.556)"
+    }
+   },
+   "e-3": {
+    "on": [
+     "hex-e1-4",
+     "delta",
+     "hstripe-1",
+     "hstripe-2"
+    ],
+    "transforms": {
+     "delta": "translate(-0.088 127.556)",
+     "hstripe-1": "translate(0.000 37.376)",
+     "hstripe-2": "translate(0.000 37.376)"
+    }
+   },
+   "e-4": {
+    "on": [
+     "hex-e1-4",
+     "delta",
+     "hstripe-1",
+     "hstripe-2",
+     "hstripe-3"
+    ],
+    "transforms": {
+     "delta": "translate(-0.088 127.569)"
+    }
+   },
+   "e-5": {
+    "on": [
+     "hex-e5",
+     "delta",
+     "globe",
+     "globe-orbit",
+     "chev-1",
+     "chev-2",
+     "chev-3"
+    ],
+    "transforms": {
+     "delta": "translate(1.095 -4.248)",
+     "globe": "translate(1.031 -223.864)",
+     "globe-orbit": "translate(1.024 -223.888)",
+     "chev-1": "translate(0.000 -228.870)",
+     "chev-2": "translate(0.000 -228.870)",
+     "chev-3": "translate(0.000 -228.870)"
+    }
+   },
+   "e-6": {
+    "on": [
+     "hex-e6",
+     "delta",
+     "globe",
+     "globe-orbit",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "chev-4"
+    ],
+    "transforms": {
+     "delta": "translate(1.095 -4.248)",
+     "globe": "translate(1.031 -223.864)",
+     "globe-orbit": "translate(1.024 -223.888)",
+     "chev-1": "translate(0.000 -154.816)",
+     "chev-2": "translate(0.000 -154.816)",
+     "chev-3": "translate(0.000 -154.816)",
+     "chev-4": "translate(0.000 -154.838)"
+    }
+   },
+   "e-7": {
+    "on": [
+     "hex-e7-8",
+     "delta",
+     "globe",
+     "globe-orbit",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "upper-1"
+    ],
+    "transforms": {
+     "delta": "translate(-0.012 -29.483)",
+     "globe": "translate(0.000 -29.471)",
+     "globe-orbit": "translate(-0.025 -29.496)",
+     "chev-1": "translate(0.000 -29.483)",
+     "chev-2": "translate(0.000 -29.483)",
+     "chev-3": "translate(0.000 -29.483)",
+     "upper-1": "translate(0.000 -29.483)"
+    }
+   },
+   "e-8": {
+    "on": [
+     "hex-e7-8",
+     "delta",
+     "globe",
+     "globe-orbit",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "upper-1",
+     "upper-2"
+    ],
+    "transforms": {
+     "delta": "translate(-0.012 -29.483)",
+     "globe": "translate(0.000 -29.458)",
+     "globe-orbit": "translate(-0.025 -29.483)",
+     "chev-1": "translate(0.000 -29.496)",
+     "chev-2": "translate(0.000 -29.496)",
+     "chev-3": "translate(0.000 -29.496)",
+     "upper-1": "translate(0.000 -29.483)",
+     "upper-2": "translate(0.000 -29.483)"
+    }
+   },
+   "e-9": {
+    "on": [
+     "hex-e9",
+     "delta",
+     "globe",
+     "globe-orbit",
+     "chev-1",
+     "chev-2",
+     "chev-3",
+     "upper-1",
+     "upper-2",
+     "upper-3"
+    ]
+   }
+  }
+ },
+ "officer": {
+  "master": "officer_master.svg",
+  "toggle": [
+   "o1-bar",
+   "o3-bars",
+   "oak-leaf",
+   "o6-eagle",
+   "stars-o7",
+   "stars-o8",
+   "stars-o9",
+   "stars-o10",
+   "stars-o11"
+  ],
+  "ranks": {
+   "o-1": {
+    "on": [
+     "o1-bar"
+    ],
+    "metal": "gold",
+    "stroke": "#6E4F12",
+    "color": {
+     "o1-bar-01": "#C9A449",
+     "o1-bar-02": "#C9A449",
+     "o1-bar-03": "#C9A449",
+     "o1-bar-04": "#A8863A",
+     "o1-bar-05": "#E2C77E"
+    }
+   },
+   "o-2": {
+    "on": [
+     "o1-bar"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752",
+    "color": {
+     "o1-bar-01": "#C8CDD3",
+     "o1-bar-02": "#C8CDD3",
+     "o1-bar-03": "#C8CDD3",
+     "o1-bar-04": "#9DA4AE",
+     "o1-bar-05": "#E2E6EB"
+    }
+   },
+   "o-3": {
+    "on": [
+     "o3-bars"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752"
+   },
+   "o-4": {
+    "on": [
+     "oak-leaf"
+    ],
+    "metal": "gold",
+    "stroke": "#6E4F12",
+    "color": {
+     "oak-leaf-01": "#6E4F12",
+     "oak-leaf-02": "#E2C77E",
+     "oak-leaf-03": "#8A6A2A",
+     "oak-leaf-04": "#8A6A2A",
+     "oak-leaf-05": "#8A6A2A",
+     "oak-leaf-06": "#E2C77E",
+     "oak-leaf-07": "#C9A449",
+     "oak-leaf-08": "#C9A449",
+     "oak-leaf-09": "#8A6A2A",
+     "oak-leaf-10": "#A8863A",
+     "oak-leaf-11": "#8A6A2A",
+     "oak-leaf-12": "#A8863A",
+     "oak-leaf-13": "#8A6A2A",
+     "oak-leaf-14": "#8A6A2A",
+     "oak-leaf-15": "#8A6A2A",
+     "oak-leaf-16": "#8A6A2A",
+     "oak-leaf-17": "#8A6A2A"
+    }
+   },
+   "o-5": {
+    "on": [
+     "oak-leaf"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752",
+    "color": {
+     "oak-leaf-01": "#3F4752",
+     "oak-leaf-02": "#E2E6EB",
+     "oak-leaf-03": "#E2E6EB",
+     "oak-leaf-04": "#E2E6EB",
+     "oak-leaf-05": "#E2E6EB",
+     "oak-leaf-06": "#E2E6EB",
+     "oak-leaf-07": "#E2E6EB",
+     "oak-leaf-08": "#C8CDD3",
+     "oak-leaf-09": "#9DA4AE",
+     "oak-leaf-10": "#C8CDD3",
+     "oak-leaf-11": "#7E858F",
+     "oak-leaf-12": "#9DA4AE",
+     "oak-leaf-13": "#5E656F",
+     "oak-leaf-14": "#5E656F",
+     "oak-leaf-15": "#9DA4AE",
+     "oak-leaf-16": "#7E858F",
+     "oak-leaf-17": "#9DA4AE"
+    }
+   },
+   "o-6": {
+    "on": [
+     "o6-eagle"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752"
+   },
+   "o-7": {
+    "on": [
+     "stars-o7"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752"
+   },
+   "o-8": {
+    "on": [
+     "stars-o8"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752"
+   },
+   "o-9": {
+    "on": [
+     "stars-o9"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752"
+   },
+   "o-10": {
+    "on": [
+     "stars-o10"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752"
+   },
+   "o-11": {
+    "on": [
+     "stars-o11"
+    ],
+    "metal": "silver",
+    "stroke": "#3F4752"
+   }
+  }
+ }
+}

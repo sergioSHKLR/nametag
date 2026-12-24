@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" id="warrant-master">
+<!-- Warrant Officer Master (W-1..W-5; Army, USMC, USN/USCG, USAF), prototype MC-44.
+Bar = 90.82 x 273.92 units = 3/8 x 1-1/8 in at the MC-42 collar scale; outline #3F4752 4 (darker than silver fill; gold bars use #6E4F12 4). Thermal Mono: #bar stroke #000000 14 on both gold and silver bars.
+Square layouts are NOT shared across grades: Army/USAF squares (1/2/3/4) and USMC/USN breaks (2 for W-1/W-3, 3 for W-2/W-4) each have their own measured positions.
+Stored colours = Army (silver bar, black enamel). Recipes:
+  Army : bar silver; enamel #1F1A17; W-1 army-w1-sq-* ; W-2 army-w2-sq-* ; W-3 army-w3-sq-* ; W-4 army-w4-sq-* ; W-5 w5-stripe
+  USAF : as Army, enamel #80B3E0
+  USMC : bar gold #C9A449 for W-1/W-2, silver for W-3..W-5; enamel #DA251D; W-1/W-3 sea-end-top+sea-end-btm ; W-2/W-4 sea-top+sea-ctr+sea-btm ; W-5 w5-stripe
+  USN  : as USMC, enamel #00458E
+  USCG : as USN (W-2..W-4 exist); source USCG squares differ by <=1 unit and use a border rect instead of a stroke (see notes).
+  Mono : W-1/W-2 black bar, white cut-out squares; W-3..W-5 white bar + black outline, black squares/stripe; bevel strips hidden. -->
+<g id="bar-group">
+  <rect id="bar" x="454.59" y="363.04" width="90.82" height="273.92" fill="#C8CDD3" stroke="#3F4752" stroke-width="4"/>
+  <rect id="bar-bevel-highlight" x="454.59" y="363.04" width="8.24" height="273.92" fill="#FFFFFF" fill-opacity="0.30"/>
+  <rect id="bar-bevel-shade" x="537.17" y="363.04" width="8.24" height="273.92" fill="#181A1F" fill-opacity="0.12"/>
+</g>
+<g id="army-squares">
+<g id="army-w1">
+  <rect id="army-w1-sq-1" x="466.98" y="473.60" width="66.04" height="55.94" fill="#1F1A17"/>
+</g>
+<g id="army-w2">
+  <rect id="army-w2-sq-1" x="466.98" y="441.49" width="66.04" height="55.95" fill="#1F1A17"/>
+  <rect id="army-w2-sq-2" x="466.98" y="504.45" width="66.04" height="55.94" fill="#1F1A17"/>
+</g>
+<g id="army-w3">
+  <rect id="army-w3-sq-1" x="466.98" y="411.00" width="66.04" height="55.94" fill="#1F1A17"/>
+  <rect id="army-w3-sq-2" x="466.98" y="473.33" width="66.04" height="55.94" fill="#1F1A17"/>
+  <rect id="army-w3-sq-3" x="466.98" y="536.29" width="66.04" height="55.94" fill="#1F1A17"/>
+</g>
+<g id="army-w4">
+  <rect id="army-w4-sq-1" x="466.98" y="376.69" width="66.04" height="55.94" fill="#1F1A17"/>
+  <rect id="army-w4-sq-2" x="466.98" y="439.64" width="66.04" height="55.94" fill="#1F1A17"/>
+  <rect id="army-w4-sq-3" x="466.98" y="503.37" width="66.04" height="55.94" fill="#1F1A17"/>
+  <rect id="army-w4-sq-4" x="466.98" y="567.45" width="66.04" height="55.94" fill="#1F1A17"/>
+</g>
+</g>
+<g id="sea-breaks">
+<g id="sea-w1w3">
+  <rect id="sea-end-top" x="468.01" y="372.72" width="63.98" height="88.99" fill="#00458E"/>
+  <rect id="sea-end-btm" x="468.01" y="533.04" width="63.98" height="88.99" fill="#00458E"/>
+</g>
+<g id="sea-w2w4">
+  <rect id="sea-top" x="468.01" y="370.81" width="63.98" height="55.11" fill="#00458E"/>
+  <rect id="sea-ctr" x="468.01" y="471.01" width="63.98" height="55.11" fill="#00458E"/>
+  <rect id="sea-btm" x="468.01" y="570.74" width="63.98" height="55.11" fill="#00458E"/>
+</g>
+</g>
+  <rect id="w5-stripe" x="489.96" y="372.24" width="20.08" height="255.52" fill="#1F1A17"/>
+</svg>
