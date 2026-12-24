@@ -209,7 +209,7 @@
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             U.S. Armed Forces Rank Insignia Matrix
-            <span id="ranksVer" class="ml-1.5 align-middle inline-block rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">v.1g 12/26</span>
+            <span id="ranksVer" class="ml-1.5 align-middle inline-block rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">v.1h 12/26</span>
           </h1>
           <p class="text-xs text-slate-600 dark:text-slate-400">
             All 6 branches • Enlisted (E-1–E-9), Warrant (W-1–W-5), Officer (O-1–O-11) • 140 devices from the ranks/ folder
@@ -266,8 +266,8 @@
         <div class="flex flex-wrap items-center gap-3">
           <!-- Axis Pivot Switcher -->
           <div id="pivotGroup" class="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-900 p-0.5 border border-slate-300/80 dark:border-slate-800" role="group" aria-label="Pivot axes" title="Pivot axes: seniority increases to the right, or downward">
-            <button data-orient="horizontal" type="button" aria-pressed="true" class="pivot-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs cursor-pointer" title="Branches as rows; seniority increases to the right (E-1 → 5-Star)">Horizontal (→)</button>
-            <button data-orient="vertical" type="button" aria-pressed="false" class="pivot-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" title="Branches as columns; seniority increases downward (E-1 ↓ 5-Star)">Vertical (↓)</button>
+            <button data-orient="horizontal" type="button" aria-pressed="false" class="pivot-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs cursor-pointer" title="Branches as rows; seniority increases to the right (E-1 → 5-Star)">Horizontal (→)</button>
+            <button data-orient="vertical" type="button" aria-pressed="true" class="pivot-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" title="Branches as columns; seniority increases downward (E-1 ↓ 5-Star)">Vertical (↓)</button>
           </div>
 
           <!-- Color / Mono single toggle button (appearance only; SVG source and downloads stay unchanged) -->
@@ -513,7 +513,7 @@
         categoryFilter: 'ALL',
         activeBranches: new Set(BRANCHES.map(b => b.id)),
         normMode: 'raw', // 'raw' | 'monochrome'
-        orientation: 'horizontal', // 'horizontal' (default: seniority →) | 'vertical' (seniority ↓)
+        orientation: 'vertical', // 'vertical' (default: seniority ↓) | 'horizontal' (seniority →)
         searchQuery: '',
         selectedCell: null,
         themePreference: (() => { try { return localStorage.getItem('rankMatrixTheme') || 'system'; } catch (e) { return 'system'; } })()
