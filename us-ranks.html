@@ -160,6 +160,46 @@
         .no-print { display: none !important; }
         .rank-matrix tr { break-inside: avoid; }
       }
+      /* ---- Fit-to-viewport (Horizontal orientation): compact chrome, rows sized by JS ---- */
+      html.fit-mode, html.fit-mode body { overflow: hidden; }
+      html.fit-mode main { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+      html.fit-mode main > div:first-child { margin-bottom: 0.375rem; }
+      @media (min-width: 761px) {
+        html.fit-mode header > div { padding-top: 0.375rem; padding-bottom: 0.375rem; flex-wrap: nowrap; }
+        html.fit-mode header h1 + p { display: none; }
+      }
+      html.fit-mode .rank-matrix.orient-horizontal tbody tr { height: var(--fit-row-h, auto); }
+      html.fit-mode .rank-matrix.orient-horizontal tbody td { padding: var(--fit-td-pad, 6px); }
+      html.fit-mode .rank-matrix.orient-horizontal .rank-art-cell {
+        width: var(--fit-art, 120px);
+        height: var(--fit-art, 120px);
+        margin-top: var(--fit-gap, 4px);
+        margin-bottom: var(--fit-gap, 4px);
+      }
+      html.fit-mode .rank-matrix.orient-horizontal .rank-cell { padding: var(--fit-cell-pad, 6px) 6px; }
+      html.fit-mode .rank-matrix.orient-horizontal .rank-cell-abbr { font-size: var(--fit-abbr, 10px); }
+      html.fit-mode .rank-matrix.orient-horizontal .rank-cell-title { font-size: var(--fit-title, 11px); }
+      html.fit-mode .rank-matrix.orient-horizontal .branch-col .branch-name { font-size: var(--fit-branch, 12px); }
+      html.fit-mode .rank-matrix.orient-horizontal .na-box { min-height: 0; height: 100%; }
+      html.fit-mode.fit-dense .rank-matrix.orient-horizontal .rank-cell-title { -webkit-line-clamp: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+      html.fit-mode .matrix-scroll { overflow-y: hidden; }
+
+      /* ---- Color / Mono: display-only appearance. Never touches SVG source or downloads. ---- */
+      html.mono-view #matrixBody .rank-art img,
+      html.mono-view #matrixBody .rank-art svg,
+      html.mono-view #modalSvgPreview img,
+      html.mono-view #modalSvgPreview svg {
+        filter: grayscale(100%);
+      }
+
+      /* Modal navigation */
+      .modal-nav-btn {
+        width: 2.5rem; height: 2.5rem; border-radius: 9999px;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.25rem; line-height: 1; cursor: pointer; flex-shrink: 0;
+      }
+      .modal-nav-btn:disabled { opacity: 0.35; cursor: default; }
+      .modal-nav-btn:focus-visible { outline: 2px solid #0ea5e9; outline-offset: 2px; }
     </style>
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-900 dark:selection:text-sky-200 transition-colors">
@@ -169,7 +209,7 @@
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             U.S. Armed Forces Rank Insignia Matrix
-            <span id="ranksVer" class="ml-1.5 align-middle inline-block rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">v.1d 12/26</span>
+            <span id="ranksVer" class="ml-1.5 align-middle inline-block rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">v.1f 12/26</span>
           </h1>
           <p class="text-xs text-slate-600 dark:text-slate-400">
             All 6 branches • Enlisted (E-1–E-9), Warrant (W-1–W-5), Officer (O-1–O-11) • 140 devices from the ranks/ folder
@@ -230,10 +270,10 @@
             <button data-orient="vertical" type="button" aria-pressed="false" class="pivot-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" title="Branches as columns; seniority increases downward (E-1 ↓ 5-Star)">Vertical (↓)</button>
           </div>
 
-          <!-- Normalization Mode Switcher -->
-          <div id="normModeGroup" class="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-900 p-0.5 border border-slate-300/80 dark:border-slate-800" title="SVG Display Mode">
-            <button data-mode="raw" type="button" class="norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs cursor-pointer">Raw</button>
-            <button data-mode="monochrome" type="button" class="norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Monochrome</button>
+          <!-- Color / Mono display toggle (appearance only; SVG source and downloads stay unchanged) -->
+          <div id="normModeGroup" class="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-900 p-0.5 border border-slate-300/80 dark:border-slate-800" role="group" aria-label="Display colors" title="Color / Mono: changes only how devices look on screen, never the SVG files">
+            <button data-mode="raw" type="button" aria-pressed="true" class="norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs cursor-pointer">Color</button>
+            <button data-mode="monochrome" type="button" aria-pressed="false" class="norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Mono</button>
           </div>
 
           <input
@@ -277,10 +317,15 @@
     <!-- Cell Inspection Modal -->
     <div id="rankModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 dark:bg-black/75 p-4 backdrop-blur-xs">
       <div class="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
-        <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 shrink-0">
-          <div>
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 shrink-0 gap-3">
+          <div class="min-w-0">
             <h2 id="modalRankTitle" class="text-sm font-bold text-slate-900 dark:text-white">Rank Details</h2>
             <p id="modalRankSubtitle" class="text-xs font-mono text-slate-500 dark:text-slate-400"></p>
+          </div>
+          <div id="modalNavGroup" class="flex items-center gap-2 ml-auto" role="group" aria-label="Navigate devices">
+            <button id="modalPrevBtn" type="button" class="modal-nav-btn bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700" aria-label="Previous device (Left arrow)" title="Previous device (←)">←</button>
+            <span id="modalNavPosition" class="font-mono text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap min-w-[9rem] text-center" aria-live="polite"></span>
+            <button id="modalNextBtn" type="button" class="modal-nav-btn bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700" aria-label="Next device (Right arrow)" title="Next device (→)">→</button>
           </div>
           <button
             id="closeModalBtn"
@@ -307,7 +352,11 @@
 
           <div id="modalFetchStatus" class="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2"></div>
 
-          <div id="modalSvgPreview" class="svg-preview-box h-80 sm:h-[26rem] w-full rounded-xl bg-slate-100/80 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center p-6"></div>
+          <div class="relative">
+            <button id="modalPrevSideBtn" type="button" class="modal-nav-btn absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-slate-800 border border-slate-300 shadow dark:bg-slate-800/90 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-600" aria-label="Previous device" title="Previous device (←)">←</button>
+          <div id="modalSvgPreview" class="svg-preview-box h-80 sm:h-[26rem] w-full rounded-xl bg-slate-100/80 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center p-6 px-14"></div>
+            <button id="modalNextSideBtn" type="button" class="modal-nav-btn absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 hover:bg-white text-slate-800 border border-slate-300 shadow dark:bg-slate-800/90 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-600" aria-label="Next device" title="Next device (→)">→</button>
+          </div>
 
           <div>
             <label for="modalSvgCode" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
@@ -376,11 +425,11 @@
     <script>
       const BRANCHES = [
         { id: 'army', name: 'U.S. Army', shortName: 'Army', tagName: 'US Army', serviceCode: 'usa', accent: '#65a30d' },
-        { id: 'navy', name: 'U.S. Navy', shortName: 'Navy', tagName: 'US Navy', serviceCode: 'usn', accent: '#38bdf8' },
         { id: 'usmc', name: 'U.S. Marine Corps', shortName: 'Marine Corps', tagName: 'US Marine Corps', serviceCode: 'usmc', accent: '#f87171' },
+        { id: 'navy', name: 'U.S. Navy', shortName: 'Navy', tagName: 'US Navy', serviceCode: 'usn', accent: '#38bdf8' },
+        { id: 'uscg', name: 'U.S. Coast Guard', shortName: 'Coast Guard', tagName: 'US Coast Guard', serviceCode: 'uscg', accent: '#fb923c' },
         { id: 'usaf', name: 'U.S. Air Force', shortName: 'Air Force', tagName: 'US Air Force', serviceCode: 'usaf', accent: '#60a5fa' },
-        { id: 'ussf', name: 'U.S. Space Force', shortName: 'Space Force', tagName: 'US Space Force', serviceCode: 'ussf', accent: '#c084fc' },
-        { id: 'uscg', name: 'U.S. Coast Guard', shortName: 'Coast Guard', tagName: 'US Coast Guard', serviceCode: 'uscg', accent: '#fb923c' }
+        { id: 'ussf', name: 'U.S. Space Force', shortName: 'Space Force', tagName: 'US Space Force', serviceCode: 'ussf', accent: '#c084fc' }
       ];
 
       const PAY_GRADES = [
@@ -623,10 +672,14 @@
         return !svgEl.querySelector('path, rect, circle, ellipse, polygon, polyline, line, image, text, use');
       }
 
+      // Mono is a display-only appearance (CSS grayscale on rendered devices). The SVG
+      // source, modal markup, downloads and exports always keep the original artwork.
       function getEffectiveModeForCache(cached) {
-        if (!cached) return state.normMode;
-        if (cached.cellModeOverride === 'stroke') return 'raw';
-        return cached.cellModeOverride || state.normMode;
+        if (cached && (cached.cellModeOverride === 'monochrome')) return 'monochrome';
+        return 'raw';
+      }
+      function applyDisplayMode() {
+        document.documentElement.classList.toggle('mono-view', state.normMode === 'monochrome');
       }
 
       // Convert colors to high-contrast monochrome without adding or altering strokes
@@ -805,7 +858,7 @@
 
         if (!entry || entry.na) {
           td.innerHTML = `
-            <div class="h-full min-h-[112px] rounded-lg border border-dashed border-slate-200 dark:border-slate-800/70 bg-slate-50/60 dark:bg-slate-900/25 flex flex-col items-center justify-center p-2 text-center">
+            <div class="na-box h-full min-h-[112px] rounded-lg border border-dashed border-slate-200 dark:border-slate-800/70 bg-slate-50/60 dark:bg-slate-900/25 flex flex-col items-center justify-center p-2 text-center">
               <span class="text-[10px] font-mono text-slate-400 dark:text-slate-600">N/A</span>
               <span class="text-[9px] text-slate-400 dark:text-slate-600 mt-0.5">${escapeHtml(entry?.reason || 'Not used')}</span>
             </div>
@@ -840,7 +893,7 @@
             class="rank-cell group h-full rounded-lg border ${isSelected ? 'border-sky-500 dark:border-sky-400 bg-sky-50 dark:bg-sky-950/25 ring-1 ring-sky-500/40 dark:ring-sky-400/50' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/65 hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-900'} px-2 pt-1.5 pb-1.5 flex flex-col transition-all cursor-pointer ${matchesSearch ? '' : 'opacity-25'}"
           >
             <div class="flex items-start justify-between gap-1 min-h-[16px]">
-              <span class="text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(entry.abbr)}</span>
+              <span class="rank-cell-abbr text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(entry.abbr)}</span>
               ${badge}
             </div>
 
@@ -848,7 +901,7 @@
               ${art}
             </div>
 
-            <div class="text-center text-[11px] font-medium text-slate-800 dark:text-slate-100 leading-tight line-clamp-2 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">${escapeHtml(entry.title)}</div>
+            <div class="rank-cell-title text-center text-[11px] font-medium text-slate-800 dark:text-slate-100 leading-tight line-clamp-2 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">${escapeHtml(entry.title)}</div>
           </div>
         `;
 
@@ -933,7 +986,7 @@
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${branch.accent}"></span>
               <div>
-                <div class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(branch.name)}</div>
+                <div class="branch-name text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(branch.name)}</div>
                 <div class="text-[10px] font-mono text-slate-500 uppercase">${escapeHtml(branch.serviceCode)}</div>
               </div>
             </div>
@@ -951,6 +1004,84 @@
         finishMatrixRender(tbody, counters);
       }
 
+
+      // ---- Fit the Horizontal chart into the viewport (no vertical page scroll) ----
+      // Measures the space left under the header/status line and sizes every visible
+      // branch row (and its art stage, padding and fonts) so all rows fit. Fewer
+      // branches => taller rows, capped at FIT_MAX_ROW so one branch is not stretched.
+      const FIT_MAX_ROW = 210;
+      const FIT_MIN_ROW = 56;
+      function fitChartToViewport() {
+        const root = document.documentElement;
+        const horizontal = state.orientation !== 'vertical';
+        const wide = window.innerWidth > 760;
+        const fit = horizontal && wide;
+        root.classList.toggle('fit-mode', fit);
+        ['--fit-row-h', '--fit-art', '--fit-td-pad', '--fit-cell-pad', '--fit-gap', '--fit-abbr', '--fit-title', '--fit-branch']
+          .forEach(v => root.style.removeProperty(v));
+        root.classList.remove('fit-dense');
+        document.querySelectorAll('#matrixCols col.grade-head-col').forEach(c => { c.style.width = ''; });
+        if (!fit) return;
+
+        const scroller = document.querySelector('.matrix-scroll');
+        const main = document.querySelector('main');
+        const thead = document.getElementById('matrixHead');
+        const rows = document.querySelectorAll('#matrixBody tr');
+        if (!scroller || !main || !thead || !rows.length) return;
+
+        const mainPadBottom = parseFloat(getComputedStyle(main).paddingBottom) || 0;
+        const borderBox = scroller.offsetHeight - scroller.clientHeight;
+        const top = scroller.getBoundingClientRect().top + window.scrollY;
+        const hasHScroll = scroller.scrollWidth > scroller.clientWidth + 1;
+        const sbGuess = hasHScroll ? Math.max(0, borderBox - 2) : 0;
+        const avail = window.innerHeight - top - mainPadBottom - borderBox - sbGuess - 1;
+        const theadH = thead.getBoundingClientRect().height;
+        const n = rows.length;
+        let rowH = Math.floor((avail - theadH) / n);
+        rowH = Math.max(FIT_MIN_ROW, Math.min(FIT_MAX_ROW, rowH));
+
+        const apply = (h) => {
+          const tdPad = h >= 150 ? 6 : (h >= 110 ? 4 : 3);
+          const cellPad = h >= 150 ? 6 : (h >= 110 ? 4 : 2);
+          const gap = h >= 130 ? 4 : 2;
+          const dense = h < 120;
+          root.classList.toggle('fit-dense', dense);
+          const abbrH = h >= 150 ? 16 : 13;
+          const titleH = dense ? 14 : (h >= 170 ? 30 : 28);
+          const art = Math.max(24, Math.floor(h - 2 * tdPad - 2 * cellPad - 2 * gap - abbrH - titleH - 4));
+          root.style.setProperty('--fit-row-h', h + 'px');
+          root.style.setProperty('--fit-td-pad', tdPad + 'px');
+          root.style.setProperty('--fit-cell-pad', cellPad + 'px');
+          root.style.setProperty('--fit-gap', gap + 'px');
+          root.style.setProperty('--fit-art', art + 'px');
+          root.style.setProperty('--fit-abbr', h >= 150 ? '10px' : '9px');
+          root.style.setProperty('--fit-title', h >= 150 ? '11px' : (h >= 100 ? '10px' : '9px'));
+          root.style.setProperty('--fit-branch', h >= 110 ? '12px' : '11px');
+          const colW = Math.max(104, Math.min(150, art + 22));
+          document.querySelectorAll('#matrixCols col.grade-head-col').forEach(c => { c.style.width = colW + 'px'; });
+        };
+        apply(rowH);
+
+        for (let i = 0; i < 6; i++) {
+          const over = document.documentElement.scrollHeight - window.innerHeight;
+          const inner = scroller.scrollHeight - scroller.clientHeight;
+          const excess = Math.max(over, inner);
+          if (excess <= 0) break;
+          rowH = Math.max(FIT_MIN_ROW, rowH - Math.ceil(excess / n) - 1);
+          apply(rowH);
+          if (rowH === FIT_MIN_ROW) break;
+        }
+        fitRankDevices();
+      }
+      let fitQueued = false;
+      function queueFit() {
+        if (fitQueued) return;
+        fitQueued = true;
+        requestAnimationFrame(() => { fitQueued = false; fitChartToViewport(); });
+      }
+      window.addEventListener('resize', queueFit);
+      window.addEventListener('load', queueFit);
+
       function renderMatrix() {
         if (state.orientation === 'vertical') {
           const table = document.getElementById('matrixHead').closest('table');
@@ -960,6 +1091,7 @@
         } else {
           renderMatrixHorizontal();
         }
+        fitChartToViewport();
       }
 
       function renderMatrixVertical() {
@@ -1032,7 +1164,7 @@
 
             if (!entry || entry.na) {
               td.innerHTML = `
-                <div class="h-full min-h-[112px] rounded-lg border border-dashed border-slate-200 dark:border-slate-800/70 bg-slate-50/60 dark:bg-slate-900/25 flex flex-col items-center justify-center p-2 text-center">
+                <div class="na-box h-full min-h-[112px] rounded-lg border border-dashed border-slate-200 dark:border-slate-800/70 bg-slate-50/60 dark:bg-slate-900/25 flex flex-col items-center justify-center p-2 text-center">
                   <span class="text-[10px] font-mono text-slate-400 dark:text-slate-600">N/A</span>
                   <span class="text-[9px] text-slate-400 dark:text-slate-600 mt-0.5">${escapeHtml(entry?.reason || 'Not used')}</span>
                 </div>
@@ -1068,7 +1200,7 @@
                 class="rank-cell group h-full rounded-lg border ${isSelected ? 'border-sky-500 dark:border-sky-400 bg-sky-50 dark:bg-sky-950/25 ring-1 ring-sky-500/40 dark:ring-sky-400/50' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/65 hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-900'} px-2 pt-1.5 pb-1.5 flex flex-col transition-all cursor-pointer ${matchesSearch ? '' : 'opacity-25'}"
               >
                 <div class="flex items-start justify-between gap-1 min-h-[16px]">
-                  <span class="text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(entry.abbr)}</span>
+                  <span class="rank-cell-abbr text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(entry.abbr)}</span>
                   ${badge}
                 </div>
 
@@ -1076,7 +1208,7 @@
                   ${art}
                 </div>
 
-                <div class="text-center text-[11px] font-medium text-slate-800 dark:text-slate-100 leading-tight line-clamp-2 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">${escapeHtml(entry.title)}</div>
+                <div class="rank-cell-title text-center text-[11px] font-medium text-slate-800 dark:text-slate-100 leading-tight line-clamp-2 group-hover:text-sky-600 dark:group-hover:text-sky-300 transition-colors">${escapeHtml(entry.title)}</div>
               </div>
             `;
 
@@ -1107,6 +1239,52 @@
         });
       }
 
+      // ---- Modal left/right navigation across the visible populated devices ----
+      function isPopulatedDevice(branchId, gradeId) {
+        const entry = RANK_MATRIX[branchId]?.[gradeId];
+        if (!entry || entry.na) return false;
+        const cached = normalizedSvgCache.get(`${branchId}:${gradeId}`);
+        if (cached && isBlankSvg(cached.rawSvg)) return false;
+        return true;
+      }
+      function getModalNavList() {
+        const grades = PAY_GRADES.filter(g => state.categoryFilter === 'ALL' || g.category === state.categoryFilter);
+        const branches = BRANCHES.filter(b => state.activeBranches.has(b.id));
+        const list = [];
+        // Horizontal: row-by-row (across each branch row). Vertical: column-by-column
+        // (down each branch column). Both visit branches in chart order, grades E-1 -> 5-Star.
+        branches.forEach(b => grades.forEach(g => { if (isPopulatedDevice(b.id, g.id)) list.push({ branchId: b.id, gradeId: g.id }); }));
+        return list;
+      }
+      function updateModalNav() {
+        const pos = document.getElementById('modalNavPosition');
+        if (!pos || !state.selectedCell) return;
+        const list = getModalNavList();
+        const idx = list.findIndex(c => c.branchId === state.selectedCell.branchId && c.gradeId === state.selectedCell.gradeId);
+        const branch = BRANCHES.find(b => b.id === state.selectedCell.branchId);
+        const grade = PAY_GRADES.find(g => g.id === state.selectedCell.gradeId);
+        const label = (branch ? branch.shortName : '') + ' • ' + (grade ? grade.code : '');
+        pos.textContent = idx >= 0 ? (idx + 1) + ' / ' + list.length + ' · ' + label : label;
+        const multi = list.length > 1;
+        ['modalPrevBtn', 'modalNextBtn', 'modalPrevSideBtn', 'modalNextSideBtn'].forEach(id => {
+          const b = document.getElementById(id);
+          if (b) b.disabled = !multi;
+        });
+      }
+      function navigateModal(step) {
+        if (!state.selectedCell) return;
+        const list = getModalNavList();
+        if (list.length < 2) return;
+        let idx = list.findIndex(c => c.branchId === state.selectedCell.branchId && c.gradeId === state.selectedCell.gradeId);
+        if (idx < 0) idx = step > 0 ? -1 : 0;
+        const next = list[(idx + step + list.length) % list.length];
+        state.selectedCell = { branchId: next.branchId, gradeId: next.gradeId };
+        renderMatrix();
+        updateModalPreviewArea();
+        const cell = document.querySelector('.rank-cell[data-branch="' + next.branchId + '"][data-grade="' + next.gradeId + '"]');
+        if (cell) cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+
       function updateModalPreviewArea() {
         if (!state.selectedCell) return;
         const { branchId, gradeId } = state.selectedCell;
@@ -1133,7 +1311,7 @@
               ? '<span class="text-xs font-mono text-slate-400">No insignia at this grade</span>'
               : svgImgMarkup(cached.rawSvg, `${branch.shortName} ${grade.code}`);
             codeEl.value = cached.rawSvg;
-            modeLabel.textContent = 'RAW SVG';
+            modeLabel.textContent = state.normMode === 'monochrome' ? 'COLOR SVG (MONO VIEW)' : 'COLOR SVG';
             if (statusEl) {
               statusEl.textContent = `Showing ${cached.localFileName || cached.sourceUrl} as stored, at its natural aspect ratio.`;
             }
@@ -1148,16 +1326,15 @@
           }
         } else {
           const fallbackSvg = buildFallbackNormalizedSvg(branch, grade, entry);
-          const rendered = state.normMode === 'monochrome'
-            ? normalizeSvgMarkup(fallbackSvg, null, true)
-            : fallbackSvg;
+          const rendered = fallbackSvg;
           previewEl.innerHTML = rendered;
           codeEl.value = rendered;
-          modeLabel.textContent = state.normMode === 'monochrome' ? 'PLACEHOLDER (MONOCHROME)' : 'PLACEHOLDER SVG';
+          modeLabel.textContent = state.normMode === 'monochrome' ? 'PLACEHOLDER SVG (MONO VIEW)' : 'PLACEHOLDER SVG';
           if (statusEl) {
             statusEl.textContent = `Ready to edit or load via ZIP (${branch.serviceCode}_${grade.id}.svg).`;
           }
         }
+        updateModalNav();
       }
 
       function openRankModal(branchId, gradeId) {
@@ -1189,10 +1366,7 @@
           }
           return normalizeSvgMarkup(cached.rawSvg, null, mode === 'monochrome');
         }
-        const fallback = buildFallbackNormalizedSvg(branch, grade, rank);
-        return state.normMode === 'monochrome'
-          ? normalizeSvgMarkup(fallback, null, true)
-          : fallback;
+        return buildFallbackNormalizedSvg(branch, grade, rank);
       }
 
       function triggerDownload(blob, filename) {
@@ -1482,22 +1656,28 @@
       });
       updatePivotButtons();
 
-      // Global Normalization Mode Switcher (Raw / Monochrome)
+      // Global Color / Mono display toggle (appearance only)
+      function updateNormModeButtons() {
+        document.querySelectorAll('.norm-mode-btn').forEach(b => {
+          const active = b.dataset.mode === state.normMode;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.className = 'norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ' + (
+            active
+              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          );
+        });
+        applyDisplayMode();
+      }
       document.querySelectorAll('.norm-mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.normMode = btn.dataset.mode;
-          document.querySelectorAll('.norm-mode-btn').forEach(b => {
-            const active = b.dataset.mode === state.normMode;
-            b.className = `norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
-              active
-                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`;
-          });
+          updateNormModeButtons();
           renderMatrix();
           if (state.selectedCell) updateModalPreviewArea();
         });
       });
+      updateNormModeButtons();
 
       // Modal custom SVG mode buttons
       function applyModalCustomSvg(modeOverride) {
@@ -1564,6 +1744,17 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && state.selectedCell) closeRankModal();
+        if (!state.selectedCell) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          const t = e.target;
+          if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
+          e.preventDefault();
+          navigateModal(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      });
+      [['modalPrevBtn', -1], ['modalPrevSideBtn', -1], ['modalNextBtn', 1], ['modalNextSideBtn', 1]].forEach(([id, step]) => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener('click', () => navigateModal(step));
       });
       window.addEventListener('message', (event) => {
         if (event.origin !== location.origin) return;
