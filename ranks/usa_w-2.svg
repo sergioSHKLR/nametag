@@ -1,23 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns3="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 310 910" width="310" height="910"><svg x="16.5725" y="1.65" width="276.855" height="906.7" viewBox="0 0 40 131" preserveAspectRatio="xMidYMid meet" overflow="hidden"><defs id="usa_w_2_defs4">
-    <linearGradient id="usa_w_2_linearGradient3227">
-      <stop id="usa_w_2_stop3229" style="stop-color:#dfdfde;stop-opacity:1" offset="0" />
-      <stop id="usa_w_2_stop3231" style="stop-color:#fefefd;stop-opacity:1" offset="1" />
-    </linearGradient>
-    <linearGradient x1="39.64957" y1="4.5685844" x2="-13.749449" y2="91.861595" id="usa_w_2_linearGradient3233" xlink:href="#usa_w_2_linearGradient3227" gradientUnits="userSpaceOnUse" />
-    <linearGradient x1="39.64957" y1="4.5685844" x2="-13.749449" y2="91.861595" id="usa_w_2_linearGradient3061" xlink:href="#usa_w_2_linearGradient3227" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1.10704,0,0,1.09957,-0.480341,-0.474167)" />
-    <linearGradient x1="39.64957" y1="4.5685844" x2="-13.749449" y2="91.861595" id="usa_w_2_linearGradient3057" xlink:href="#usa_w_2_linearGradient3227" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1.10704,0,0,1.09957,-0.480341,-0.474167)" />
-  </defs>
-  <metadata id="usa_w_2_metadata7">
-    <rdf:RDF>
-      <ns3:Work rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title />
-      </ns3:Work>
-    </rdf:RDF>
-  </metadata>
-  <rect width="39.172466" height="130.17229" x="0.41373527" y="0.41386843" id="usa_w_2_rect2383" style="fill:url(#usa_w_2_linearGradient3057);fill-opacity:1;stroke:#585553;stroke-width:0.827474;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
-  <rect width="31.386045" height="26.585281" x="4.3069773" y="37.696388" id="usa_w_2_rect3143" style="fill:#1f1a17;fill-opacity:1;stroke:none" />
-  <rect width="31.386045" height="26.585281" x="4.3069773" y="67.615952" id="usa_w_2_rect3145" style="fill:#1f1a17;fill-opacity:1;stroke:none" />
-</svg></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 373.88 1000" width="373.88" height="1000" preserveAspectRatio="xMidYMid meet">
+<g transform="scale(1.040863) translate(10.8031 25.3708)">
+<svg xmlns="http://www.w3.org/2000/svg" x="16.5725" y="1.65" width="304.4504" height="906.7" viewBox="0 0 43.987 131" preserveAspectRatio="xMidYMid meet" overflow="hidden"><rect width="43.1594" height="130.17229" x="0.41373527" y="0.41386843" id="usa_w_2_rect2383" style="fill:#C8CDD3;fill-opacity:1;stroke:#4b515b;stroke-width:0.347;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"/>
+  <g><rect x="0.4137" y="0.4139" width="3.9172" height="130.1723" fill="#FFFFFF" fill-opacity="0.30"/><rect x="39.656" y="0.4139" width="3.9172" height="130.1723" fill="#181a1f" fill-opacity="0.12"/></g><rect width="31.386045" height="26.585281" x="6.3004" y="37.696388" id="usa_w_2_rect3143" style="fill:#1f1a17;fill-opacity:1;stroke:none"/>
+  <rect width="31.386045" height="26.585281" x="6.3004" y="67.615952" id="usa_w_2_rect3145" style="fill:#1f1a17;fill-opacity:1;stroke:none"/>
+</svg>
+</g>
+</svg>

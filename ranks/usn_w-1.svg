@@ -1,101 +1,53 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns2="http://www.inkscape.org/namespaces/inkscape" xmlns:ns4="http://ns.adobe.com/AdobeSVGViewerExtensions/3.0/" xmlns:ns6="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 310 910" width="310" height="910"><svg x="16.5725" y="1.65" width="276.855" height="906.7" viewBox="0 0 40 131" preserveAspectRatio="xMidYMid meet" overflow="hidden"><ns1:namedview pagecolor="#ffffff" bordercolor="#666666" borderopacity="1" objecttolerance="10" gridtolerance="10" guidetolerance="10" ns2:pageopacity="0" ns2:pageshadow="2" ns2:window-width="1366" ns2:window-height="716" id="usn_w_1_namedview83" showgrid="false" ns2:zoom="0.7946533348380951" ns2:cx="47.35241091502724" ns2:cy="266.8212659372307" ns2:window-x="-8" ns2:window-y="-8" ns2:window-maximized="1" ns2:current-layer="svg2" />
-  <defs id="usn_w_1_defs4">
-    <linearGradient id="usn_w_1_linearGradient3227-3">
-      <stop id="usn_w_1_stop3229-99" style="stop-color:#f9c506;stop-opacity:1" offset="0" />
-      <stop id="usn_w_1_stop3231-91" style="stop-color:#fefefd;stop-opacity:1" offset="1" />
-    </linearGradient>
-    <linearGradient x1="39.64957046508789" y1="4.568584442138672" x2="-13.74944877624512" y2="91.86159515380859" id="usn_w_1_linearGradient3719" xlink:href="#usn_w_1_linearGradient3227-3" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1.10704,0,0,1.09957,1.20931,9.10527)" />
-    <linearGradient x1="-123.0947036743164" y1="-29.63960075378418" x2="4.731400012969971" y2="-29.63960075378418" id="usn_w_1_SVGID_1_" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1,0,0,-1,123.345,132.32)">
-      <stop id="usn_w_1_stop4274" style="stop-color:#fbca29;stop-opacity:1" offset="0.0056" />
-      <stop id="usn_w_1_stop4276" style="stop-color:#fdf9ce;stop-opacity:1" offset="0.25279999" />
-      <stop id="usn_w_1_stop4278" style="stop-color:#f7eab7;stop-opacity:1" offset="0.29859999" />
-      <stop id="usn_w_1_stop4280" style="stop-color:#e8d08f;stop-opacity:1" offset="0.38960001" />
-      <stop id="usn_w_1_stop4282" style="stop-color:#d1a954;stop-opacity:1" offset="0.51590002" />
-      <stop id="usn_w_1_stop4284" style="stop-color:#c2922e;stop-opacity:1" offset="0.59549999" />
-      <stop id="usn_w_1_stop4286" style="stop-color:#e2c575;stop-opacity:1" offset="0.8143" />
-      <stop id="usn_w_1_stop4288" style="stop-color:#eed688;stop-opacity:1" offset="0.87080002" />
-      <stop id="usn_w_1_stop4290" style="stop-color:#fdf9ce;stop-opacity:1" offset="1" />
-      <ns4:midPointStop offset="0.0056" style="stop-color:#FBCA29" />
-      <ns4:midPointStop offset="0.5" style="stop-color:#FBCA29" />
-      <ns4:midPointStop offset="0.2528" style="stop-color:#FDF9CE" />
-      <ns4:midPointStop offset="0.5" style="stop-color:#FDF9CE" />
-      <ns4:midPointStop offset="0.2986" style="stop-color:#F7EAB7" />
-      <ns4:midPointStop offset="0.5" style="stop-color:#F7EAB7" />
-      <ns4:midPointStop offset="0.3896" style="stop-color:#E8D08F" />
-      <ns4:midPointStop offset="0.5" style="stop-color:#E8D08F" />
-      <ns4:midPointStop offset="0.5159" style="stop-color:#D1A954" />
-      <ns4:midPointStop offset="0.5" style="stop-color:#D1A954" />
-      <ns4:midPointStop offset="0.5955" style="stop-color:#C2922E" />
-      <ns4:midPointStop offset="0.5" style="stop-color:#C2922E" />
-      <ns4:midPointStop offset="0.8143" style="stop-color:#E2C575" />
-      <ns4:midPointStop offset="0.5" style="stop-color:#E2C575" />
-      <ns4:midPointStop offset="0.8708" style="stop-color:#EED688" />
-      <ns4:midPointStop offset="0.5" style="stop-color:#EED688" />
-      <ns4:midPointStop offset="1" style="stop-color:#FDF9CE" />
-    </linearGradient>
-    <linearGradient id="usn_w_1_linearGradient14224-31">
-      <stop id="usn_w_1_stop14226-72" style="stop-color:#fdf9ce;stop-opacity:1" offset="0" />
-      <stop id="usn_w_1_stop14228-0" style="stop-color:#c2922e;stop-opacity:1" offset="1" />
-    </linearGradient>
-    <linearGradient x1="-123.0947036743164" y1="-29.63960075378418" x2="4.731400012969971" y2="-29.63960075378418" id="usn_w_1_linearGradient3088" xlink:href="#usn_w_1_SVGID_1_" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.81900569,0,0,-1.100351,123.61366,349.15178)" />
-    <radialGradient cx="31.49634742736816" cy="36.15085983276367" r="36.11114501953125" fx="31.49634742736816" fy="36.15085983276367" id="usn_w_1_radialGradient3378" xlink:href="#usn_w_1_linearGradient14224-31" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-0.00528671,0.4696699999999999,-0.477207,-0.00537154,97.23448999999999,179.26417)" />
-  </defs>
-  <metadata id="usn_w_1_metadata7">
-    <rdf:RDF>
-      <ns6:Work rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title />
-      </ns6:Work>
-    </rdf:RDF>
-  </metadata>
-  <g transform="rotate(90,3.944915652275086,-5.634533047676088)" id="usn_w_1_g3526">
-    <rect width="39.17246627807617" height="130.1722869873047" x="2.103384256362915" y="9.993305206298828" transform="rotate(-90)" id="usn_w_1_rect2383" style="fill:url(#usn_w_1_linearGradient3719);fill-opacity:1;stroke:#585553;stroke-width:0.8274739981;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
-    <rect width="30.4068489074707" height="42.29043197631836" x="6.48622465133667" y="14.59107112884521" transform="rotate(-90)" id="usn_w_1_rect2456" style="fill:#00458e;fill-opacity:1;stroke:none" />
-    <rect width="30.4068489074707" height="42.29043197631836" x="6.48622465133667" y="90.78302001953125" transform="rotate(-90)" id="usn_w_1_rect3147" style="fill:#00458e;fill-opacity:1;stroke:none" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 373.88 1000" width="373.88" height="1000" preserveAspectRatio="xMidYMid meet">
+<g transform="scale(1.040863) translate(10.8031 25.3708)">
+<svg xmlns="http://www.w3.org/2000/svg" x="16.5725" y="1.65" width="304.4504" height="906.7" viewBox="0 0 43.987 131" preserveAspectRatio="xMidYMid meet" overflow="hidden"><g transform="rotate(90,3.944915652275086,-5.634533047676088)" id="usn_w_1_g3526">
+    <rect width="43.1594" height="130.1722869873047" x="2.103384256362915" y="9.993305206298828" transform="rotate(-90)" id="usn_w_1_rect2383" style="fill:#C9A449;fill-opacity:1;stroke:#4b515b;stroke-width:0.347;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"/>
+    <g transform="rotate(-90)"><rect x="2.1034" y="9.9933" width="3.9172" height="130.1723" fill="#FFFFFF" fill-opacity="0.30"/><rect x="41.3456" y="9.9933" width="3.9172" height="130.1723" fill="#181a1f" fill-opacity="0.12"/></g><rect width="30.4068489074707" height="42.29043197631836" x="8.4797" y="14.59107112884521" transform="rotate(-90)" id="usn_w_1_rect2456" style="fill:#00458e;fill-opacity:1;stroke:none"/>
+    <rect width="30.4068489074707" height="42.29043197631836" x="8.4797" y="90.78302001953125" transform="rotate(-90)" id="usn_w_1_rect3147" style="fill:#00458e;fill-opacity:1;stroke:none"/>
   </g>
-  <g transform="matrix(0.198583,0,0,0.198583,-202.836,165.569)" id="usn_w_1_layer1-4" />
-  <g transform="matrix(0.198583,0,0,0.198583,-400.451,176.998)" id="usn_w_1_g2766-3" />
-  <g transform="matrix(0.198583,0,0,0.198583,-202.909,165.636)" id="usn_w_1_layer2-6" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-83.8044,165.569)" id="usn_w_1_g4542-5" />
-  <g transform="matrix(-0.198583,0,0,0.198583,113.811,176.998)" id="usn_w_1_g4544-4" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-83.73139999999999,165.636)" id="usn_w_1_g4546-2" />
-  <g transform="matrix(0.198583,0,0,0.198583,-11.99916,112.44026)" id="usn_w_1_layer1-4-6" />
-  <g transform="matrix(0.198583,0,0,0.198583,-209.61366,123.86926)" id="usn_w_1_g2766-3-2" />
-  <g transform="matrix(0.198583,0,0,0.198583,-12.07216,112.50726)" id="usn_w_1_layer2-6-7" />
-  <g transform="matrix(-0.198583,0,0,0.198583,107.03334,112.44026)" id="usn_w_1_g4542-5-0" />
-  <g transform="matrix(-0.198583,0,0,0.198583,304.64834,123.86926)" id="usn_w_1_g4544-4-3" />
-  <g transform="matrix(-0.198583,0,0,0.198583,107.10634,112.50726)" id="usn_w_1_g4546-2-9" />
-  <g transform="matrix(0.13913187,0,0,0.13913187,-237.3896,182.29356)" id="usn_w_1_layer1" />
-  <g transform="matrix(0.13913187,0,0,0.13913187,-375.84327,190.30098)" id="usn_w_1_g2766" />
-  <g transform="matrix(0.13913187,0,0,0.13913187,-237.44075,182.3405)" id="usn_w_1_layer2" />
-  <g transform="matrix(-0.13913187,0,0,0.13913187,-153.99301,182.29356)" id="usn_w_1_g4542" />
-  <g transform="matrix(-0.13913187,0,0,0.13913187,-15.539277,190.30098)" id="usn_w_1_g4544" />
-  <g transform="matrix(-0.13913187,0,0,0.13913187,-153.94187,182.3405)" id="usn_w_1_g4546" />
-  <g transform="matrix(-2.54163,0,0,2.54163,583.1099699999997,-1109.416)" id="usn_w_1_g7063" />
-  <g transform="matrix(0.198583,0,0,0.198583,-611.23,52.16674999999998)" id="usn_w_1_layer1-4-2" />
-  <g transform="matrix(0.198583,0,0,0.198583,-808.845,63.59575000000001)" id="usn_w_1_g2766-3-39" />
-  <g transform="matrix(0.198583,0,0,0.198583,-611.3029999999996,52.23374999999999)" id="usn_w_1_layer2-6-9" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-492.198,52.16674999999998)" id="usn_w_1_g4542-5-7" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-294.5829,63.59575000000001)" id="usn_w_1_g4544-4-0" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-492.125,52.23374999999999)" id="usn_w_1_g4546-2-39" />
-  <g transform="matrix(0.198583,0,0,0.198583,-426.04469,-113.71231)" id="usn_w_1_layer1-4-9" />
-  <g transform="matrix(0.198583,0,0,0.198583,-623.6591899999998,-102.28331)" id="usn_w_1_g2766-3-4" />
-  <g transform="matrix(0.198583,0,0,0.198583,-426.11769,-113.64531)" id="usn_w_1_layer2-6-1" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-307.01219,-113.71231)" id="usn_w_1_g4542-5-3" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-109.39719,-102.28331)" id="usn_w_1_g4544-4-7" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-306.93919,-113.64531)" id="usn_w_1_g4546-2-8" />
-  <g transform="matrix(0.198583,0,0,0.198583,-425.74435,-113.71205)" id="usn_w_1_layer1-4-1" />
-  <g transform="matrix(0.198583,0,0,0.198583,-623.3588499999998,-102.28305)" id="usn_w_1_g2766-3-3" />
-  <g transform="matrix(0.198583,0,0,0.198583,-425.81735,-113.64505)" id="usn_w_1_layer2-6-7-8" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-306.71185,-113.71205)" id="usn_w_1_g4542-5-8" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-109.09685,-102.28305)" id="usn_w_1_g4544-4-8" />
-  <g transform="matrix(-0.198583,0,0,0.198583,-306.63885,-113.64505)" id="usn_w_1_g4546-2-3" />
-  <g transform="matrix(0.13913187,0,0,0.13913187,-651.1347899999999,-43.85874999999999)" id="usn_w_1_layer1-8" />
-  <g transform="matrix(0.13913187,0,0,0.13913187,-789.58846,-35.85132999999996)" id="usn_w_1_g2766-6" />
-  <g transform="matrix(0.13913187,0,0,0.13913187,-651.1859399999998,-43.81181000000004)" id="usn_w_1_layer2-5" />
-  <g transform="matrix(-0.13913187,0,0,0.13913187,-567.7382,-43.85874999999999)" id="usn_w_1_g4542-7" />
-  <g transform="matrix(-0.13913187,0,0,0.13913187,-429.28447,-35.85132999999996)" id="usn_w_1_g4544-6" />
-  <g transform="matrix(-0.13913187,0,0,0.13913187,-567.6870599999997,-43.81181000000004)" id="usn_w_1_g4546-27" />
-</svg></svg>
+  <g transform="matrix(0.198583,0,0,0.198583,-202.836,165.569)" id="usn_w_1_layer1-4"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-400.451,176.998)" id="usn_w_1_g2766-3"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-202.909,165.636)" id="usn_w_1_layer2-6"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-83.8044,165.569)" id="usn_w_1_g4542-5"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,113.811,176.998)" id="usn_w_1_g4544-4"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-83.73139999999999,165.636)" id="usn_w_1_g4546-2"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-11.99916,112.44026)" id="usn_w_1_layer1-4-6"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-209.61366,123.86926)" id="usn_w_1_g2766-3-2"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-12.07216,112.50726)" id="usn_w_1_layer2-6-7"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,107.03334,112.44026)" id="usn_w_1_g4542-5-0"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,304.64834,123.86926)" id="usn_w_1_g4544-4-3"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,107.10634,112.50726)" id="usn_w_1_g4546-2-9"/>
+  <g transform="matrix(0.13913187,0,0,0.13913187,-237.3896,182.29356)" id="usn_w_1_layer1"/>
+  <g transform="matrix(0.13913187,0,0,0.13913187,-375.84327,190.30098)" id="usn_w_1_g2766"/>
+  <g transform="matrix(0.13913187,0,0,0.13913187,-237.44075,182.3405)" id="usn_w_1_layer2"/>
+  <g transform="matrix(-0.13913187,0,0,0.13913187,-153.99301,182.29356)" id="usn_w_1_g4542"/>
+  <g transform="matrix(-0.13913187,0,0,0.13913187,-15.539277,190.30098)" id="usn_w_1_g4544"/>
+  <g transform="matrix(-0.13913187,0,0,0.13913187,-153.94187,182.3405)" id="usn_w_1_g4546"/>
+  <g transform="matrix(-2.54163,0,0,2.54163,583.1099699999997,-1109.416)" id="usn_w_1_g7063"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-611.23,52.16674999999998)" id="usn_w_1_layer1-4-2"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-808.845,63.59575000000001)" id="usn_w_1_g2766-3-39"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-611.3029999999996,52.23374999999999)" id="usn_w_1_layer2-6-9"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-492.198,52.16674999999998)" id="usn_w_1_g4542-5-7"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-294.5829,63.59575000000001)" id="usn_w_1_g4544-4-0"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-492.125,52.23374999999999)" id="usn_w_1_g4546-2-39"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-426.04469,-113.71231)" id="usn_w_1_layer1-4-9"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-623.6591899999998,-102.28331)" id="usn_w_1_g2766-3-4"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-426.11769,-113.64531)" id="usn_w_1_layer2-6-1"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-307.01219,-113.71231)" id="usn_w_1_g4542-5-3"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-109.39719,-102.28331)" id="usn_w_1_g4544-4-7"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-306.93919,-113.64531)" id="usn_w_1_g4546-2-8"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-425.74435,-113.71205)" id="usn_w_1_layer1-4-1"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-623.3588499999998,-102.28305)" id="usn_w_1_g2766-3-3"/>
+  <g transform="matrix(0.198583,0,0,0.198583,-425.81735,-113.64505)" id="usn_w_1_layer2-6-7-8"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-306.71185,-113.71205)" id="usn_w_1_g4542-5-8"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-109.09685,-102.28305)" id="usn_w_1_g4544-4-8"/>
+  <g transform="matrix(-0.198583,0,0,0.198583,-306.63885,-113.64505)" id="usn_w_1_g4546-2-3"/>
+  <g transform="matrix(0.13913187,0,0,0.13913187,-651.1347899999999,-43.85874999999999)" id="usn_w_1_layer1-8"/>
+  <g transform="matrix(0.13913187,0,0,0.13913187,-789.58846,-35.85132999999996)" id="usn_w_1_g2766-6"/>
+  <g transform="matrix(0.13913187,0,0,0.13913187,-651.1859399999998,-43.81181000000004)" id="usn_w_1_layer2-5"/>
+  <g transform="matrix(-0.13913187,0,0,0.13913187,-567.7382,-43.85874999999999)" id="usn_w_1_g4542-7"/>
+  <g transform="matrix(-0.13913187,0,0,0.13913187,-429.28447,-35.85132999999996)" id="usn_w_1_g4544-6"/>
+  <g transform="matrix(-0.13913187,0,0,0.13913187,-567.6870599999997,-43.81181000000004)" id="usn_w_1_g4546-27"/>
+</svg>
+</g>
+</svg>

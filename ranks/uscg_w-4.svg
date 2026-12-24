@@ -1,33 +1,28 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:ns2="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 310 910" width="310" height="910"><svg x="15.3979" y="1.65" width="279.2042" height="906.7" viewBox="0 0 489 1588" preserveAspectRatio="xMidYMid meet" overflow="hidden"><ns1:namedview id="uscg_w_4_namedview5" pagecolor="#ffffff" bordercolor="#000000" borderopacity="0.25" ns2:showpageshadow="2" ns2:pageopacity="0.0" ns2:pagecheckerboard="0" ns2:deskcolor="#d1d1d1" ns2:zoom="0.39697266" ns2:cx="244.34932" ns2:cy="794.76507" ns2:window-width="1920" ns2:window-height="1009" ns2:window-x="-8" ns2:window-y="-8" ns2:window-maximized="1" ns2:current-layer="Insignia_O-01-10" />
-  <defs id="uscg_w_4_defs5">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 371.9693 1000" width="371.9693" height="1000" preserveAspectRatio="xMidYMid meet">
+<g transform="scale(1.040863) translate(12.1688 25.3708)">
+<svg xmlns="http://www.w3.org/2000/svg" x="15.3979" y="1.65" width="302.2335" height="906.7" viewBox="0 0 529.3336 1588" preserveAspectRatio="xMidYMid meet" overflow="hidden"><defs id="uscg_w_4_defs5">
     <style id="uscg_w_4_style1">
 			.uscg_w_4_cls-1 {
 				fill: #666;
 			}
 
 			.uscg_w_4_cls-2 {
-				fill: url(#uscg_w_4_Silver_Gradient);
+				fill: #C8CDD3;
 			}
 
 			.uscg_w_4_cls-3 {
 				fill: #00458e;
 			}
 		</style>
-    <linearGradient id="uscg_w_4_Silver_Gradient" data-name="Silver Gradient" x1="2063.6799" y1="-5325.1499" x2="6367.29" y2="2128.9199" gradientTransform="matrix(0.25,0,0,-0.25,98.11,390.82)" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#eee" id="uscg_w_4_stop1" />
-      <stop offset="0.13" stop-color="#fff" id="uscg_w_4_stop2" />
-      <stop offset="0.5" stop-color="#eee" id="uscg_w_4_stop3" />
-      <stop offset="0.88" stop-color="#fff" id="uscg_w_4_stop4" />
-      <stop offset="1" stop-color="#eee" id="uscg_w_4_stop5" />
-    </linearGradient>
-  </defs>
+    </defs>
   <title id="uscg_w_4_title5">Collar Insignia W-4</title>
   <g id="uscg_w_4_W4" transform="translate(-779.5,-230)">
-    <rect id="uscg_w_4_W4_BRDR" class="uscg_w_4_cls-1" x="779.5" y="230" width="489" height="1588" />
-    <rect id="uscg_w_4_W4_BG" class="uscg_w_4_cls-2" x="787.5" y="238" width="473" height="1572" style="fill:url(#uscg_w_4_Silver_Gradient)" />
-    <rect id="uscg_w_4_W4_Btm" class="uscg_w_4_cls-3" x="840.40002" y="1429.98" width="367.20001" height="316.28" />
-    <rect id="uscg_w_4_W4_Ctr" class="uscg_w_4_cls-3" x="840.40002" y="857.64001" width="367.20001" height="316.28" />
-    <rect id="uscg_w_4_W4_Top" class="uscg_w_4_cls-3" x="840.40002" y="282.57001" width="367.20001" height="316.28" />
+    <rect id="uscg_w_4_W4_BRDR" class="uscg_w_4_cls-1" x="779.5" y="230" width="529.3336" height="1588"/>
+    <rect id="uscg_w_4_W4_BG" class="uscg_w_4_cls-2" x="787.5" y="238" width="513.3336" height="1572" style="fill:#C8CDD3"/>
+    <g><rect x="787.5" y="238.0000" width="47.3000" height="1572.0000" fill="#FFFFFF" fill-opacity="0.30"/><rect x="1253.5336" y="238.0000" width="47.3000" height="1572.0000" fill="#181a1f" fill-opacity="0.12"/></g><rect id="uscg_w_4_W4_Btm" class="uscg_w_4_cls-3" x="860.5668" y="1429.98" width="367.20001" height="316.28"/>
+    <rect id="uscg_w_4_W4_Ctr" class="uscg_w_4_cls-3" x="860.5668" y="857.64001" width="367.20001" height="316.28"/>
+    <rect id="uscg_w_4_W4_Top" class="uscg_w_4_cls-3" x="860.5668" y="282.57001" width="367.20001" height="316.28"/>
   </g>
-</svg></svg>
+</svg>
+</g>
+</svg>
