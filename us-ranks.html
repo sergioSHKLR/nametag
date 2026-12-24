@@ -209,7 +209,7 @@
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             U.S. Armed Forces Rank Insignia Matrix
-            <span id="ranksVer" class="ml-1.5 align-middle inline-block rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">v.1f 12/26</span>
+            <span id="ranksVer" class="ml-1.5 align-middle inline-block rounded border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">v.1g 12/26</span>
           </h1>
           <p class="text-xs text-slate-600 dark:text-slate-400">
             All 6 branches • Enlisted (E-1–E-9), Warrant (W-1–W-5), Officer (O-1–O-11) • 140 devices from the ranks/ folder
@@ -270,11 +270,11 @@
             <button data-orient="vertical" type="button" aria-pressed="false" class="pivot-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer" title="Branches as columns; seniority increases downward (E-1 ↓ 5-Star)">Vertical (↓)</button>
           </div>
 
-          <!-- Color / Mono display toggle (appearance only; SVG source and downloads stay unchanged) -->
-          <div id="normModeGroup" class="inline-flex rounded-lg bg-slate-200/70 dark:bg-slate-900 p-0.5 border border-slate-300/80 dark:border-slate-800" role="group" aria-label="Display colors" title="Color / Mono: changes only how devices look on screen, never the SVG files">
-            <button data-mode="raw" type="button" aria-pressed="true" class="norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs cursor-pointer">Color</button>
-            <button data-mode="monochrome" type="button" aria-pressed="false" class="norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">Mono</button>
-          </div>
+          <!-- Color / Mono single toggle button (appearance only; SVG source and downloads stay unchanged) -->
+          <button id="monoToggleBtn" type="button" role="switch" aria-checked="false" title="Toggle Color / Mono display (appearance only, never alters SVG files)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-xs cursor-pointer transition-colors">
+            <span id="monoToggleDot" class="inline-block w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-sky-500 via-amber-400 to-rose-500 border border-slate-300 dark:border-slate-600"></span>
+            <span id="monoToggleLabel">Color</span>
+          </button>
 
           <input
             id="searchInput"
@@ -1656,27 +1656,39 @@
       });
       updatePivotButtons();
 
-      // Global Color / Mono display toggle (appearance only)
+      // Global Color / Mono single toggle button (appearance only)
       function updateNormModeButtons() {
-        document.querySelectorAll('.norm-mode-btn').forEach(b => {
-          const active = b.dataset.mode === state.normMode;
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
-          b.className = 'norm-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ' + (
-            active
-              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        const isMono = state.normMode === 'monochrome';
+        const btn = document.getElementById('monoToggleBtn');
+        const dot = document.getElementById('monoToggleDot');
+        const label = document.getElementById('monoToggleLabel');
+        if (btn) {
+          btn.setAttribute('aria-checked', isMono ? 'true' : 'false');
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border shadow-xs cursor-pointer transition-colors ' + (
+            isMono
+              ? 'bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-slate-900'
+              : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800'
           );
-        });
+        }
+        if (dot) {
+          dot.className = 'inline-block w-2.5 h-2.5 rounded-full border ' + (
+            isMono
+              ? 'bg-slate-400 border-slate-300 dark:border-slate-600'
+              : 'bg-gradient-to-tr from-sky-500 via-amber-400 to-rose-500 border-slate-300 dark:border-slate-600'
+          );
+        }
+        if (label) label.textContent = isMono ? 'Mono' : 'Color';
         applyDisplayMode();
       }
-      document.querySelectorAll('.norm-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.normMode = btn.dataset.mode;
+      const monoToggleBtn = document.getElementById('monoToggleBtn');
+      if (monoToggleBtn) {
+        monoToggleBtn.addEventListener('click', () => {
+          state.normMode = state.normMode === 'monochrome' ? 'raw' : 'monochrome';
           updateNormModeButtons();
           renderMatrix();
           if (state.selectedCell) updateModalPreviewArea();
         });
-      });
+      }
       updateNormModeButtons();
 
       // Modal custom SVG mode buttons
