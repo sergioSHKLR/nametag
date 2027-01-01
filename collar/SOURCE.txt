@@ -1,0 +1,6 @@
+Final metal collar rank pins for Army, Marine Corps, Air Force, Space Force enlisted
+(E-2–E-9 with variants) and Navy enlisted E-4–E-9 (with optional _facing_right mates).
+
+These files were restored into nametag as the canonical home. They match the set
+memorial vendors from assets/collar-pins (historically copied from nametag collar/
+commit notes in memorial SOURCE). Memorial should pin/vendor from this folder going forward.

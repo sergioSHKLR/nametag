@@ -25,3 +25,12 @@ Older rank-device SVGs (under `ranks/`) and the original photo-printer layout ar
 ## License
 
 Free for veterans and non-profit leaders. Not for commercial resale.
+
+
+## Collar and shoulder devices
+
+- `collar/` — metal collar rank pin SVGs (canonical for memorial / plate use).
+- `shoulder/` — embroidered / shoulder-patch masters (scaffold; fill in next).
+- `ranks/` — grade matrix SVGs used by the name-tag / us-ranks UI.
+
+`ribbon-devices` (stars, oak, Battle E) live in https://github.com/sergioSHKLR/ribbon-devices — not here.
